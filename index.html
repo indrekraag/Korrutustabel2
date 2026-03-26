@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Võluri Seiklus 🌟</title>
+<script id="save-data" type="application/json">{}</script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d0d1a;}
+body{font-family:'Nunito','Arial Rounded MT Bold',sans-serif;color:white;user-select:none;-webkit-user-select:none;touch-action:manipulation;}
+#app{width:100%;max-width:768px;margin:0 auto;height:100vh;height:100dvh;position:relative;overflow:hidden;}
+.screen{display:none;position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.screen.active{display:flex;flex-direction:column;}
+.ff{font-family:'Fredoka One',cursive;}
+.bg-stars{position:absolute;inset:0;pointer-events:none;z-index:0;}
+.star{position:absolute;border-radius:50%;background:rgba(255,255,255,.8);animation:tw var(--d,2s) infinite alternate;}
+@keyframes tw{from{opacity:.15}to{opacity:.9}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.4)}100%{transform:scale(1)}}
+@keyframes prize-drop{0%{opacity:0;transform:translateY(-40px) scale(.5) rotate(-20deg)}60%{opacity:1;transform:translateY(10px) scale(1.2) rotate(5deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0deg)}}
+
+/* ═══ TITLE ═══ */
+#title-screen{background:linear-gradient(170deg,#0d0020 0%,#1a0040 40%,#050820 100%);align-items:center;justify-content:flex-start;gap:10px;padding:18px 20px 20px;text-align:center;}
+.title-hero{font-size:64px;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 24px rgba(180,100,255,.9));}
+.title-logo{font-size:clamp(30px,6vw,46px);color:#f9e84d;text-shadow:0 0 30px rgba(249,232,77,.7),0 3px 0 #7a5a00;}
+.title-sub{font-size:11px;color:#b09de0;letter-spacing:3px;text-transform:uppercase;}
+.sec-label{font-size:11px;color:#c9b3f5;letter-spacing:1.5px;text-transform:uppercase;align-self:flex-start;}
+.heroes-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%;max-width:420px;}
+.hero-card{background:rgba(255,255,255,.06);border:2.5px solid rgba(180,100,255,.25);border-radius:16px;padding:10px 12px;cursor:pointer;transition:all .18s;min-width:76px;text-align:center;}
+.hero-card.sel{background:rgba(180,100,255,.3);border-color:#c87aff;transform:scale(1.06);box-shadow:0 0 18px rgba(180,100,255,.5);}
+.hero-card:active{transform:scale(.95);}
+.hero-card .hc-emoji{font-size:30px;display:block;}
+.hero-card .hc-name{font-family:'Fredoka One',cursive;font-size:12px;color:#f9e84d;margin-top:2px;}
+.hero-card .hc-stat{font-size:9px;color:#a89cc8;margin-top:1px;}
+
+/* Difficulty */
+.diff-row{display:flex;gap:6px;width:100%;max-width:420px;}
+.diff-btn{flex:1;border:2px solid rgba(180,100,255,.25);border-radius:12px;padding:8px 4px;cursor:pointer;font-family:'Fredoka One',cursive;font-size:11px;text-align:center;transition:all .15s;background:rgba(255,255,255,.06);color:#e0ccff;}
+.diff-btn:active{transform:scale(.95);}
+.diff-btn.easy{border-color:rgba(46,204,113,.4);}
+.diff-btn.medium{border-color:rgba(249,232,77,.4);}
+.diff-btn.hard{border-color:rgba(232,100,64,.4);}
+.diff-btn.megapro{border-color:rgba(200,50,255,.5);}
+.diff-btn.sel.easy{background:rgba(46,204,113,.25);border-color:#2ecc71;color:#adf7c0;box-shadow:0 0 12px rgba(46,204,113,.3);}
+.diff-btn.sel.medium{background:rgba(249,232,77,.2);border-color:#f9e84d;color:#f9e84d;box-shadow:0 0 12px rgba(249,232,77,.3);}
+.diff-btn.sel.hard{background:rgba(232,100,64,.2);border-color:#e86440;color:#ffb090;box-shadow:0 0 12px rgba(232,100,64,.3);}
+.diff-btn.sel.megapro{background:rgba(200,50,255,.2);border-color:#c832ff;color:#e8b0ff;box-shadow:0 0 14px rgba(200,50,255,.5);}
+.diff-btn .diff-emoji{font-size:18px;display:block;margin-bottom:2px;}
+.diff-btn .diff-lbl{font-size:10px;display:block;line-height:1.2;}
+.diff-btn .diff-desc{font-size:9px;color:#a89cc8;margin-top:1px;font-family:'Nunito',sans-serif;}
+
+/* Tables */
+.tables-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:100%;max-width:420px;}
+.tb{background:rgba(255,255,255,.07);border:2px solid rgba(180,100,255,.25);border-radius:12px;padding:10px 4px;cursor:pointer;font-family:'Fredoka One',cursive;font-size:clamp(13px,3vw,18px);color:#e0ccff;transition:all .15s;}
+.tb.on{background:rgba(180,100,255,.35);border-color:#c87aff;color:#f9e84d;box-shadow:0 0 12px rgba(180,100,255,.4);transform:scale(1.05);}
+.row2{display:flex;gap:10px;width:100%;max-width:420px;}
+.sm-btn{flex:1;background:rgba(255,255,255,.07);border:1.5px solid rgba(180,100,255,.3);border-radius:10px;padding:8px 10px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:#c9b3f5;transition:all .15s;}
+.sm-btn:active{background:rgba(180,100,255,.2);}
+.continue-btn{background:linear-gradient(135deg,#7b5cf5,#c87aff);border:none;border-radius:18px;padding:14px 44px;cursor:pointer;font-family:'Fredoka One',cursive;font-size:clamp(17px,4vw,22px);color:white;box-shadow:0 4px 24px rgba(180,100,255,.4);transition:all .15s;display:none;}
+.continue-btn:active{transform:scale(.95);}
+.continue-info{font-size:11px;color:#c9b3f5;display:none;text-align:center;}
+.go-btn{background:linear-gradient(135deg,#f9e84d,#f0a800);border:none;border-radius:18px;padding:14px 44px;cursor:pointer;font-family:'Fredoka One',cursive;font-size:clamp(17px,4vw,22px);color:#2d0b5a;box-shadow:0 4px 24px rgba(249,232,77,.4);transition:all .15s;}
+.go-btn:active{transform:scale(.95);}
+.go-btn:disabled{opacity:.35;}
+.hs-row{font-size:11px;color:#a89cc8;}
+.hs-row span{color:#f9e84d;font-weight:800;}
+.save-btn{background:linear-gradient(135deg,#2ecc71,#1a9950);border:none;border-radius:12px;padding:10px 22px;cursor:pointer;font-family:'Fredoka One',cursive;font-size:clamp(13px,3vw,16px);color:white;transition:all .15s;box-shadow:0 3px 12px rgba(46,204,113,.3);}
+.save-btn:active{transform:scale(.94);}
+
+#game-screen{background:linear-gradient(170deg,#0d0020 0%,#160438 50%,#050820 100%);padding:0;justify-content:flex-start;}
+.game-inner{display:flex;flex-direction:column;height:100%;padding:9px 13px 8px;gap:5px;}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-shrink:0;}
+.hud-score{font-family:'Fredoka One',cursive;font-size:clamp(13px,3.5vw,17px);color:#f9e84d;}
+.hud-center{display:flex;flex-direction:column;align-items:center;gap:1px;}
+.hud-world{font-size:9px;color:#c9b3f5;font-weight:700;}
+.hud-diff-badge{font-size:8px;padding:1px 6px;border-radius:99px;font-weight:800;}
+.hud-diff-badge.easy{background:rgba(46,204,113,.2);color:#adf7c0;}
+.hud-diff-badge.medium{background:rgba(249,232,77,.15);color:#f9e84d;}
+.hud-diff-badge.hard{background:rgba(232,100,64,.2);color:#ffb090;}
+.hud-diff-badge.megapro{background:rgba(200,50,255,.25);color:#e8b0ff;animation:megapro-pulse 1s ease infinite alternate;}
+@keyframes megapro-pulse{from{box-shadow:0 0 6px rgba(200,50,255,.4)}to{box-shadow:0 0 14px rgba(200,50,255,.9)}}
+.hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:1px;}
+.hud-gold{font-size:clamp(11px,2.8vw,14px);color:#f0c040;font-weight:800;}
+.hud-diamonds{font-size:clamp(10px,2.5vw,13px);color:#60d0ff;font-weight:800;}
+.xp-row{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.xp-label{font-size:9px;color:#c9b3f5;white-space:nowrap;}
+.xp-track{flex:1;height:5px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;}
+.xp-fill{height:100%;background:linear-gradient(90deg,#7b5cf5,#c87aff);border-radius:99px;transition:width .5s ease;}
+.hero-bar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(180,100,255,.15);border-radius:12px;padding:5px 9px;flex-shrink:0;}
+.hero-avatar{font-size:22px;position:relative;}
+.hero-info{flex:1;}
+.hero-name-disp{font-family:'Fredoka One',cursive;font-size:11px;color:#e0ccff;}
+.hero-title-disp{font-size:9px;color:#c87aff;font-style:italic;}
+.hp-row{display:flex;align-items:center;gap:4px;margin-top:1px;}
+.hp-track{flex:1;height:7px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;}
+.hp-fill{height:100%;background:linear-gradient(90deg,#e74c8b,#ff6b6b);border-radius:99px;transition:width .4s ease;}
+.hp-text{font-size:9px;color:#e0ccff;font-weight:700;white-space:nowrap;min-width:38px;text-align:right;}
+.shield-badge{font-size:13px;opacity:.3;transition:opacity .3s;}
+.combo-row{display:flex;align-items:center;gap:6px;flex-shrink:0;min-height:16px;}
+.combo-badge{font-family:'Fredoka One',cursive;font-size:11px;padding:2px 10px;border-radius:99px;background:rgba(249,232,77,.15);border:1px solid rgba(249,232,77,.3);color:#f9e84d;display:none;}
+.streak-dots{display:flex;gap:3px;}
+.streak-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.15);transition:all .2s;}
+.streak-dot.lit{background:#f9e84d;box-shadow:0 0 5px rgba(249,232,77,.8);}
+
+/* Arena — compact, gives space to question */
+.monster-arena{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;gap:4px;}
+.world-banner{font-size:8px;color:#b09de0;letter-spacing:2px;text-transform:uppercase;padding:2px 9px;background:rgba(255,255,255,.05);border-radius:99px;border:1px solid rgba(180,100,255,.15);flex-shrink:0;}
+.battle-stage{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 8px;gap:4px;flex:1;min-height:0;}
+.hero-fighter{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;}
+.hero-fighter-emoji{font-size:clamp(50px,11vw,76px);line-height:1;animation:hero-idle 2.8s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(180,100,255,.7));transform-origin:bottom center;}
+@keyframes hero-idle{0%{transform:translateY(0) rotate(2deg) scale(1);}30%{transform:translateY(-7px) rotate(-1deg) scale(1.03);}60%{transform:translateY(-3px) rotate(2deg) scale(1.01);}100%{transform:translateY(0) rotate(2deg) scale(1);}}
+.hero-fighter.attacking .hero-fighter-emoji{animation:hero-attack .4s ease-out forwards;}
+@keyframes hero-attack{0%{transform:translateX(0) scale(1);}40%{transform:translateX(28px) scale(1.2) rotate(-5deg);}70%{transform:translateX(18px) scale(1.1);}100%{transform:translateX(0) scale(1) rotate(2deg);}}
+.hero-fighter.hurt .hero-fighter-emoji{animation:hero-hurt .35s ease forwards;}
+@keyframes hero-hurt{0%{transform:translateX(0);}25%{transform:translateX(-12px) rotate(-8deg);}75%{transform:translateX(5px) rotate(4deg);}100%{transform:translateX(0) rotate(2deg);}}
+.hero-fighter-name{font-family:'Fredoka One',cursive;font-size:9px;color:#c9b3f5;text-align:center;}
+.hero-fighter-title{font-size:8px;color:#c87aff;font-style:italic;text-align:center;}
+.vs-badge{font-family:'Fredoka One',cursive;font-size:clamp(14px,3.5vw,20px);color:rgba(255,255,255,.2);flex-shrink:0;user-select:none;}
+.monster-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;}
+.monster-emoji{font-size:clamp(50px,11vw,76px);display:block;animation:mbob 2.2s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(255,80,80,.6));line-height:1;transition:filter .15s;transform-origin:bottom center;}
+@keyframes mbob{0%{transform:translateY(0) rotate(-3deg) scale(1);}40%{transform:translateY(-10px) rotate(2deg) scale(1.04);}70%{transform:translateY(-5px) rotate(-2deg) scale(1.01);}100%{transform:translateY(0) rotate(-3deg) scale(1);}}
+.monster-name-badge{font-family:'Fredoka One',cursive;font-size:11px;color:#ff9090;background:rgba(255,60,60,.15);border:1px solid rgba(255,60,60,.25);border-radius:99px;padding:2px 8px;}
+.monster-hp-row{display:flex;align-items:center;gap:4px;width:100%;max-width:160px;}
+.m-hp-track{flex:1;height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;}
+.m-hp-fill{height:100%;background:linear-gradient(90deg,#e84040,#ff6060);border-radius:99px;transition:width .4s ease;}
+.m-hp-text{font-size:9px;color:#ff9090;font-weight:800;white-space:nowrap;min-width:38px;text-align:right;}
+
+/* Prize bar — minimal */
+.prize-bar{display:flex;align-items:center;gap:6px;justify-content:center;flex-shrink:0;}
+.prize-track{display:flex;gap:3px;}
+.prize-pip{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);transition:all .3s;}
+.prize-pip.lit{background:rgba(249,232,77,.3);border-color:#f9e84d;box-shadow:0 0 5px rgba(249,232,77,.6);}
+.prize-label{font-size:9px;color:#c9b3f5;}
+
+/* Question box — dominant center of attention */
+.question-box{background:rgba(255,255,255,.08);border:2px solid rgba(180,100,255,.35);border-radius:16px;padding:9px 16px 11px;text-align:center;flex-shrink:0;position:relative;}
+.spell-label{font-size:9px;color:#a89cc8;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2px;}
+.question-text{font-family:'Fredoka One',cursive;font-size:clamp(22px,6vw,36px);color:white;text-shadow:0 0 14px rgba(200,122,255,.7);}
+.timer-bar-track{height:4px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:4px;}
+.timer-bar-fill{height:100%;background:linear-gradient(90deg,#3bb8e8,#c87aff);border-radius:99px;}
+
+/* Answer buttons — big, tappable, unmissable */
+.answers-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0;}
+.ans-btn{background:rgba(255,255,255,.08);border:2px solid rgba(180,100,255,.3);border-radius:14px;padding:14px 10px;cursor:pointer;font-family:'Fredoka One',cursive;font-size:clamp(17px,4.5vw,26px);color:white;transition:all .15s;position:relative;overflow:hidden;}
+.ans-btn:active{transform:scale(.93);}
+.ans-btn.correct{background:rgba(46,204,113,.35)!important;border-color:#2ecc71!important;}
+.ans-btn.wrong-ans{background:rgba(232,64,64,.35)!important;border-color:#e84040!important;animation:shake .4s ease forwards;}
+.nav-row{display:flex;gap:6px;flex-shrink:0;justify-content:flex-end;}
+.nav-btn{background:rgba(255,255,255,.08);border:1.5px solid rgba(180,100,255,.25);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:10px;font-weight:700;color:#c9b3f5;transition:all .15s;display:flex;align-items:center;gap:3px;}
+.nav-btn:active{background:rgba(180,100,255,.25);}
+
+/* ═══ OVERLAYS ═══ */
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:400;padding:14px;}
+.overlay.active{display:flex;}
+.panel{background:linear-gradient(160deg,#1a0035,#0d1b4a);border:2px solid rgba(180,100,255,.4);border-radius:24px;padding:18px 16px;width:100%;max-width:380px;text-align:center;position:relative;max-height:88vh;overflow-y:auto;}
+.panel-title{font-family:'Fredoka One',cursive;font-size:clamp(19px,5vw,26px);color:#f9e84d;margin-bottom:5px;}
+.panel-emoji{font-size:56px;display:block;margin-bottom:5px;}
+
+/* Achievement popup — ilmub tegelaste kohale arenas */
+.achievement-popup{
+  position:absolute;top:32px;left:50%;transform:translateX(-50%) translateY(-90px);
+  background:linear-gradient(135deg,#1a0035,#0d2050);
+  border:2px solid rgba(249,232,77,.7);
+  border-radius:16px;padding:10px 16px;
+  display:flex;align-items:center;gap:10px;
+  pointer-events:none;z-index:600;
+  min-width:240px;max-width:88%;
+  opacity:0;
+  transition:transform .4s cubic-bezier(.175,.885,.32,1.275), opacity .35s ease;
+  box-shadow:0 6px 28px rgba(249,232,77,.25);
+}
+.achievement-popup.show{transform:translateX(-50%) translateY(0);opacity:1;}
+.achievement-popup.hide{transform:translateX(-50%) translateY(-90px);opacity:0;transition:transform .3s ease-in,opacity .3s ease-in;}
+.ach-icon{font-size:36px;flex-shrink:0;}
+.ach-text{text-align:left;}
+.ach-title{font-family:'Fredoka One',cursive;font-size:11px;color:#f9e84d;letter-spacing:1px;text-transform:uppercase;}
+.ach-name{font-family:'Fredoka One',cursive;font-size:16px;color:white;margin-top:1px;}
+.ach-desc{font-size:11px;color:#c9b3f5;margin-top:1px;}
+
+/* Prize chest overlay */
+#prize-overlay .panel{background:linear-gradient(160deg,#1a0035,#0a2040);}
+.prize-chest-big{font-size:64px;display:block;animation:pop .4s ease;}
+.prizes-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0;}
+.prize-card{background:rgba(255,255,255,.08);border:2px solid rgba(180,100,255,.25);border-radius:14px;padding:12px 8px;text-align:center;animation:prize-drop .5s ease forwards;opacity:0;}
+.prize-card:nth-child(1){animation-delay:.05s;}
+.prize-card:nth-child(2){animation-delay:.15s;}
+.prize-card:nth-child(3){animation-delay:.25s;}
+.prize-card:nth-child(4){animation-delay:.35s;}
+.prize-card .pc-emoji{font-size:28px;display:block;}
+.prize-card .pc-val{font-family:'Fredoka One',cursive;font-size:18px;color:#f9e84d;margin-top:3px;}
+.prize-card .pc-lbl{font-size:10px;color:#a89cc8;margin-top:1px;}
+.prize-card.gold-card{border-color:rgba(240,192,64,.5);background:rgba(240,192,64,.1);}
+.prize-card.diamond-card{border-color:rgba(96,208,255,.5);background:rgba(96,208,255,.1);}
+.prize-card.xp-card{border-color:rgba(180,100,255,.5);background:rgba(180,100,255,.1);}
+.prize-card.pet-card{border-color:rgba(255,160,180,.5);background:rgba(255,160,180,.1);}
+.prize-card.ach-card{border-color:rgba(249,232,77,.5);background:rgba(249,232,77,.08);}
+
+/* Shop */
+.shop-tabs{display:flex;gap:5px;margin-bottom:8px;}
+.shop-tab{flex:1;background:rgba(255,255,255,.06);border:1.5px solid rgba(180,100,255,.2);border-radius:9px;padding:6px 3px;cursor:pointer;font-family:'Fredoka One',cursive;font-size:11px;color:#c9b3f5;transition:all .15s;}
+.shop-tab.active{background:rgba(180,100,255,.25);border-color:#c87aff;color:#f9e84d;}
+.shop-tab:active{transform:scale(.95);}
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:5px 0;}
+.shop-item{background:rgba(255,255,255,.07);border:2px solid rgba(180,100,255,.2);border-radius:13px;padding:9px 7px;cursor:pointer;transition:all .15s;text-align:center;}
+.shop-item:active{transform:scale(.95);}
+.shop-item.owned{border-color:#2ecc71;background:rgba(46,204,113,.1);}
+.shop-item.equipped{border-color:#f9e84d;background:rgba(249,232,77,.1);}
+.shop-item.locked{opacity:.4;cursor:default;}
+.shop-item .si-emoji{font-size:26px;display:block;}
+.shop-item .si-name{font-family:'Fredoka One',cursive;font-size:11px;color:#e0ccff;margin-top:2px;}
+.shop-item .si-cost{font-size:10px;color:#f0c040;font-weight:800;margin-top:2px;}
+.shop-item .si-cost.diamond-cost{color:#60d0ff;}
+.shop-item .si-badge{font-size:9px;padding:2px 6px;border-radius:99px;display:inline-block;margin-top:2px;}
+.si-badge.owned-badge{background:rgba(46,204,113,.2);color:#2ecc71;}
+.si-badge.equipped-badge{background:rgba(249,232,77,.2);color:#f9e84d;}
+.si-badge.locked-badge{background:rgba(255,255,255,.1);color:#888;}
+.currency-bar{display:flex;justify-content:center;gap:14px;margin-bottom:7px;font-family:'Fredoka One',cursive;font-size:14px;}
+.currency-bar .g{color:#f0c040;}
+.currency-bar .d{color:#60d0ff;}
+
+/* Achievements list in shop */
+.ach-list{display:flex;flex-direction:column;gap:7px;margin:6px 0;}
+.ach-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1.5px solid rgba(180,100,255,.15);border-radius:12px;padding:9px 12px;text-align:left;}
+.ach-row.done{border-color:rgba(249,232,77,.4);background:rgba(249,232,77,.06);}
+.ach-row-icon{font-size:24px;flex-shrink:0;}
+.ach-row-info{flex:1;}
+.ach-row-name{font-family:'Fredoka One',cursive;font-size:13px;color:#e0ccff;}
+.ach-row.done .ach-row-name{color:#f9e84d;}
+.ach-row-desc{font-size:10px;color:#a89cc8;margin-top:1px;}
+.ach-row-badge{font-size:18px;}
+
+/* World map */
+.world-grid{display:flex;flex-direction:column;gap:7px;margin:7px 0;}
+.world-row{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.06);border:2px solid rgba(180,100,255,.2);border-radius:12px;padding:9px 12px;cursor:pointer;transition:all .15s;}
+.world-row.locked{opacity:.45;cursor:default;}
+.world-row.current{border-color:#f9e84d;background:rgba(249,232,77,.08);}
+.world-row:not(.locked):active{transform:scale(.97);}
+.world-emoji{font-size:26px;}
+.world-info{flex:1;text-align:left;}
+.world-name{font-family:'Fredoka One',cursive;font-size:14px;color:#e0ccff;}
+.world-desc{font-size:10px;color:#a89cc8;margin-top:1px;}
+
+/* FX */
+.float-txt{position:absolute;font-family:'Fredoka One',cursive;font-size:17px;pointer-events:none;z-index:200;animation:float-up .9s ease-out forwards;white-space:nowrap;}
+@keyframes float-up{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-65px) scale(.7)}}
+/* Spell projectile — weapon-specific styles */
+.spell-proj{position:absolute;font-size:24px;animation:spell-fly .5s ease-in forwards;pointer-events:none;z-index:300;}
+@keyframes spell-fly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(2.5)}}
+/* Kolmhark — three spinning forks */
+.spell-proj.wpn_trident{animation:spell-fly-spin .4s ease-in forwards;font-size:22px;}
+@keyframes spell-fly-spin{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(2) rotate(360deg)}}
+/* Välgunool — fast zigzag */
+.spell-proj.wpn_lightning{animation:spell-fly-zap .3s linear forwards;font-size:28px;filter:drop-shadow(0 0 8px #ffe040);}
+@keyframes spell-fly-zap{0%{opacity:1;transform:translate(0,0) scaleX(1)}50%{transform:translate(calc(var(--tx)*.5),calc(var(--ty)*.5 - 12px)) scaleX(1.4)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scaleX(.6)}}
+/* Tähekilk — slow twirl with glow */
+.spell-proj.wpn_star{animation:spell-fly-star .55s ease-in forwards;font-size:26px;filter:drop-shadow(0 0 12px #f9e84d);}
+@keyframes spell-fly-star{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(3) rotate(720deg)}}
+/* Surmatera — fast dark slash */
+.spell-proj.wpn_death{animation:spell-fly-death .35s ease-in forwards;font-size:30px;filter:drop-shadow(0 0 10px #8b00ff);}
+@keyframes spell-fly-death{0%{opacity:1;transform:translate(0,0) scale(1.2) rotate(-30deg)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.4) rotate(30deg)}}
+/* Spell impact burst */
+.spell-burst{position:absolute;font-size:32px;pointer-events:none;z-index:310;animation:burst .4s ease-out forwards;}
+@keyframes burst{0%{opacity:1;transform:scale(.3)}50%{opacity:1;transform:scale(1.6)}100%{opacity:0;transform:scale(2.4)}}
+.spell-burst.wpn_lightning{animation:burst-zap .35s ease-out forwards;filter:drop-shadow(0 0 14px #ffe040);}
+@keyframes burst-zap{0%{opacity:1;transform:scale(.2) rotate(-20deg)}40%{opacity:1;transform:scale(2) rotate(10deg)}100%{opacity:0;transform:scale(2.8) rotate(0deg)}}
+.spell-burst.wpn_star{animation:burst-star .5s ease-out forwards;filter:drop-shadow(0 0 16px #f9e84d);}
+@keyframes burst-star{0%{opacity:1;transform:scale(.3) rotate(0deg)}50%{opacity:1;transform:scale(1.8) rotate(180deg)}100%{opacity:0;transform:scale(2.5) rotate(360deg)}}
+.spell-burst.wpn_death{animation:burst-death .4s ease-out forwards;filter:drop-shadow(0 0 14px #8b00ff);}
+@keyframes burst-death{0%{opacity:1;transform:scale(.5) rotate(-45deg)}40%{opacity:1;transform:scale(1.6) rotate(0deg)}100%{opacity:0;transform:scale(.2) rotate(45deg)}}
+.dmg-num{position:absolute;font-family:'Fredoka One',cursive;font-size:24px;color:#ff4444;text-shadow:0 0 10px rgba(255,100,100,.8);pointer-events:none;z-index:500;animation:dmg-pop .7s ease-out forwards;}
+@keyframes dmg-pop{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-55px) scale(.6)}}
+@keyframes m-hit{0%,100%{filter:drop-shadow(0 0 20px rgba(255,80,80,.6))}50%{filter:drop-shadow(0 0 40px rgba(255,255,0,1)) brightness(2)}}
+.monster-hit{animation:m-hit .35s ease forwards!important;}
+@keyframes m-die{0%{transform:scale(1)}50%{transform:scale(1.4) rotate(20deg)}100%{transform:scale(0) rotate(45deg);opacity:0}}
+.monster-dead{animation:m-die .6s ease forwards!important;}
+.levelup-flash{position:absolute;inset:0;background:radial-gradient(circle,rgba(249,232,77,.25),transparent 70%);pointer-events:none;z-index:350;animation:luf .8s ease-out forwards;}
+@keyframes luf{0%{opacity:1}100%{opacity:0}}
+.levelup-txt{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font-family:'Fredoka One',cursive;font-size:clamp(28px,8vw,46px);color:#f9e84d;text-shadow:0 0 30px rgba(249,232,77,.9);pointer-events:none;z-index:360;animation:lut 1.2s ease-out forwards;white-space:nowrap;}
+@keyframes lut{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}30%{opacity:1;transform:translate(-50%,-60%) scale(1.2)}70%{opacity:1;transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(.85)}}
+.victory-banner{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;background:rgba(20,0,50,.88);border:2px solid rgba(180,100,255,.5);border-radius:16px;padding:8px 16px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;pointer-events:none;z-index:250;animation:banner-in .35s ease-out forwards;white-space:nowrap;}
+@keyframes banner-in{from{opacity:0;transform:translateX(-50%) scale(.8) translateY(20px)}to{opacity:1;transform:translateX(-50%) scale(1) translateY(0)}}
+.banner-chip{font-family:'Fredoka One',cursive;font-size:14px;color:#f9e84d;}
+.banner-chip.dia{color:#60d0ff;}
+.banner-chip.xp{color:#c87aff;}
+.banner-chip.lvl{color:#adf7c0;font-size:13px;}
+.weak-toast{position:absolute;top:5px;left:50%;transform:translateX(-50%);background:rgba(255,60,60,.18);border:1.5px solid rgba(255,100,100,.4);border-radius:99px;padding:3px 14px;font-family:'Fredoka One',cursive;font-size:11px;color:#ffaaaa;pointer-events:none;z-index:260;animation:weak-in .3s ease-out forwards;white-space:nowrap;}
+@keyframes weak-in{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* Buttons */
+.btn{border:none;border-radius:13px;padding:11px 22px;cursor:pointer;font-family:'Fredoka One',cursive;font-size:clamp(14px,3.5vw,18px);transition:all .15s;}
+.btn:active{transform:scale(.94);}
+.btn-gold{background:linear-gradient(135deg,#f9e84d,#f0a800);color:#2d0b5a;}
+.btn-ghost{background:rgba(255,255,255,.1);color:white;border:1.5px solid rgba(255,255,255,.2);}
+.btn-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:9px;}
+
+/* Result screen */
+#result-screen{background:linear-gradient(170deg,#0d0020 0%,#1a0040 40%,#050820 100%);align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;}
+.res-emoji{font-size:62px;animation:float 3s ease-in-out infinite;}
+.res-title{font-family:'Fredoka One',cursive;font-size:clamp(24px,6vw,38px);color:#f9e84d;text-shadow:0 0 20px rgba(249,232,77,.5);}
+.res-score-card{background:rgba(255,255,255,.08);border:2px solid rgba(180,100,255,.3);border-radius:18px;padding:14px 40px;width:100%;max-width:300px;}
+.res-score-big{font-family:'Fredoka One',cursive;font-size:clamp(38px,10vw,54px);color:#f9e84d;}
+.res-label{font-size:10px;color:#a89cc8;letter-spacing:1px;text-transform:uppercase;}
+.res-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:300px;}
+.res-stat{background:rgba(255,255,255,.07);border-radius:12px;padding:10px;}
+.res-stat-val{font-family:'Fredoka One',cursive;font-size:20px;color:#c87aff;}
+.res-stat-lbl{font-size:9px;color:#a89cc8;text-transform:uppercase;letter-spacing:.5px;}
+.record-badge{background:linear-gradient(135deg,#f9e84d,#f0a800);color:#2d0b5a;padding:5px 16px;border-radius:99px;font-weight:800;font-size:12px;display:none;animation:pulse-b .5s ease infinite alternate;}
+@keyframes pulse-b{from{transform:scale(1)}to{transform:scale(1.06)}}
+.weak-section{width:100%;max-width:300px;background:rgba(255,60,60,.1);border:1.5px solid rgba(255,100,100,.3);border-radius:14px;padding:10px 12px;text-align:center;}
+.weak-title{font-family:'Fredoka One',cursive;font-size:13px;color:#ff9090;margin-bottom:6px;}
+.weak-pills{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;}
+.weak-pill{background:rgba(255,60,60,.2);border:1.5px solid rgba(255,100,100,.4);border-radius:99px;padding:3px 10px;font-family:'Fredoka One',cursive;font-size:12px;color:#ffcccc;}
+.pet-display{font-size:14px;line-height:1;}
+.sound-toggle{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.1);border:1.5px solid rgba(180,100,255,.3);border-radius:9px;padding:6px 9px;cursor:pointer;font-size:16px;transition:all .15s;z-index:10;}
+.sound-toggle:active{transform:scale(.9);}
+#save-overlay .panel{text-align:center;}
+.save-instructions{font-size:12px;color:#c9b3f5;line-height:1.7;margin:7px 0 12px;}
+.save-instructions b{color:#f9e84d;font-weight:800;}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="bg-stars" id="stars"></div>
+
+<!-- ══════════════ TIITELEKRAAN ══════════════ -->
+<div id="title-screen" class="screen active">
+  <button class="sound-toggle" id="sound-toggle" onclick="toggleSound()">🔊</button>
+  <div class="title-hero" id="title-hero">🦊</div>
+  <div class="ff title-logo">Võluri Seiklus</div>
+  <div class="title-sub">✨ Maagiline Matemaatika ✨</div>
+
+  <div class="sec-label">Vali oma kangelane</div>
+  <div class="heroes-row" id="hero-row"></div>
+
+  <div class="sec-label">Raskusaste</div>
+  <div class="diff-row" id="diff-row">
+    <button class="diff-btn easy sel" data-diff="easy" onclick="pickDiff('easy',this)">
+      <span class="diff-emoji">🌸</span><span class="ff diff-lbl">Unine Õpilane</span><span class="diff-desc">Ilma taimerita</span>
+    </button>
+    <button class="diff-btn medium" data-diff="medium" onclick="pickDiff('medium',this)">
+      <span class="diff-emoji">⚡</span><span class="ff diff-lbl">Tubli Arvutaja</span><span class="diff-desc">10 sekundit</span>
+    </button>
+    <button class="diff-btn hard" data-diff="hard" onclick="pickDiff('hard',this)">
+      <span class="diff-emoji">🔥</span><span class="ff diff-lbl">Matageenius</span><span class="diff-desc">5 sekundit</span>
+    </button>
+    <button class="diff-btn megapro" data-diff="megapro" onclick="pickDiff('megapro',this)">
+      <span class="diff-emoji">💀</span><span class="ff diff-lbl">Õpside Hirm</span><span class="diff-desc">3 sekundit</span>
+    </button>
+  </div>
+
+  <div class="sec-label">Vali korrutustabelid</div>
+  <div class="tables-grid" id="tbl-grid"></div>
+  <div class="row2" style="max-width:420px;margin-top:3px;">
+    <button class="sm-btn" onclick="selAll()">Vali kõik</button>
+    <button class="sm-btn" onclick="clrAll()">Tühjenda</button>
+  </div>
+
+  <button class="continue-btn" id="continue-btn" onclick="resumeGame()">▶️ Jätka mängu</button>
+  <div class="continue-info" id="continue-info"></div>
+
+  <button class="go-btn" id="go-btn" onclick="beginGame()" disabled>Alusta seiklust! ✨</button>
+  <div class="hs-row">Rekord: <span id="hs-show">0</span> ⭐ &nbsp;|&nbsp; 💎 <span id="dia-show">0</span> &nbsp;|&nbsp; 🪙 <span id="gold-show">0</span></div>
+  <button class="save-btn" onclick="openSaveOverlay()">💾 Salvesta mäng</button>
+</div>
+
+<!-- ══════════════ MÄNG ══════════════ -->
+<div id="game-screen" class="screen">
+  <div class="game-inner">
+    <div class="hud">
+      <div class="hud-score ff">⭐ <span id="score-val">0</span></div>
+      <div class="hud-center">
+        <div class="hud-world" id="world-label">Hämarik Mets</div>
+        <div class="hud-diff-badge easy" id="diff-badge">🌸 Unine Õpilane</div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-gold ff">🪙 <span id="gold-val">0</span></div>
+        <div class="hud-diamonds ff">💎 <span id="dia-val">0</span></div>
+      </div>
+    </div>
+    <div class="xp-row">
+      <div class="xp-label ff" id="lv-label">Tase 1</div>
+      <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      <div class="xp-label" id="xp-label">0/10 KP</div>
+    </div>
+    <div class="hero-bar">
+      <div class="hero-avatar" id="hero-avatar">🦊</div>
+      <div class="hero-info">
+        <div class="hero-name-disp" id="hero-name-disp">Rebasvõlur</div>
+        <div class="hero-title-disp" id="hero-title-disp"></div>
+        <div class="hp-row">
+          <div class="hp-track"><div class="hp-fill" id="hero-hp-fill" style="width:100%"></div></div>
+          <div class="hp-text" id="hero-hp-text">❤️ 100/100</div>
+        </div>
+      </div>
+      <div class="pet-display" id="equipped-pet"></div>
+      <div class="shield-badge" id="shield-badge">🛡️</div>
+    </div>
+    <div class="combo-row">
+      <div class="combo-badge ff" id="combo-badge">🔥 x3 Kombo!</div>
+      <div class="streak-dots" id="streak-dots"></div>
+    </div>
+    <div class="monster-arena" id="arena">
+      <!-- Achievement popup lives here — tegelaste kohal -->
+      <div class="achievement-popup" id="ach-popup">
+        <div class="ach-icon" id="ach-popup-icon">🏅</div>
+        <div class="ach-text">
+          <div class="ach-title">Saavutus avatud!</div>
+          <div class="ach-name" id="ach-popup-name">Esimene võit</div>
+          <div class="ach-desc" id="ach-popup-desc">1. vaenlane võidetud</div>
+        </div>
+      </div>
+      <div class="world-banner" id="world-banner">🌑 Hämarik Mets</div>
+      <div class="battle-stage">
+        <div class="hero-fighter" id="hero-fighter">
+          <div class="hero-fighter-emoji" id="hero-fighter-emoji">🦊</div>
+          <div class="hero-fighter-name" id="hero-fighter-name">Rebasvõlur</div>
+          <div class="hero-fighter-title" id="hero-fighter-title"></div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="monster-wrap" id="monster-wrap">
+          <div class="monster-emoji" id="monster-emoji">👻</div>
+          <div class="monster-name-badge ff" id="monster-name">Väike vaim</div>
+          <div class="monster-hp-row">
+            <div class="m-hp-track"><div class="m-hp-fill" id="m-hp-fill" style="width:100%"></div></div>
+            <div class="m-hp-text ff" id="m-hp-text">❤️ 30/30</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="prize-bar">
+      <div class="prize-label ff" style="font-size:11px;">🎁</div>
+      <div class="prize-track" id="prize-track"></div>
+      <div class="prize-label" id="prize-label" style="font-size:9px;color:#c9b3f5;">Kirst 3 pärast</div>
+    </div>
+    <div class="question-box">
+      <div class="spell-label">⚡ Lahenda loits ja ründa!</div>
+      <div class="question-text ff" id="q-text">? × ? = ?</div>
+      <div class="timer-bar-track"><div class="timer-bar-fill" id="timer-bar" style="width:100%"></div></div>
+    </div>
+    <div class="answers-grid" id="ans-grid"></div>
+    <div class="nav-row">
+      <button class="nav-btn" onclick="toggleSound()" id="snd-nav-btn">🔊</button>
+      <button class="nav-btn" onclick="openShop()">🛍️ Pood</button>
+      <button class="nav-btn" onclick="openMap()">🗺️ Kaart</button>
+      <button class="nav-btn" onclick="showMenu()">🏠 Menüü</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ TULEMUS ══════════════ -->
+<div id="result-screen" class="screen">
+  <div class="res-emoji" id="res-icon">🏆</div>
+  <div class="res-title ff" id="res-title">Seiklus lõppes!</div>
+  <div class="res-score-card">
+    <div class="res-label">Lõpptulemus</div>
+    <div class="res-score-big ff" id="res-score">0</div>
+    <div class="res-label">⭐ tähed kogutud</div>
+  </div>
+  <div class="record-badge" id="record-badge">🏆 Uus rekord!</div>
+  <div class="res-stats">
+    <div class="res-stat"><div class="res-stat-val ff" id="rs-correct">0</div><div class="res-stat-lbl">Õige</div></div>
+    <div class="res-stat"><div class="res-stat-val ff" id="rs-monsters">0</div><div class="res-stat-lbl">Vaenlased</div></div>
+    <div class="res-stat"><div class="res-stat-val ff" id="rs-gold">0</div><div class="res-stat-lbl">Kuld 🪙</div></div>
+    <div class="res-stat"><div class="res-stat-val ff" id="rs-dia">0</div><div class="res-stat-lbl">Teemandid 💎</div></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-gold" onclick="beginGame()">Mängi uuesti! ✨</button>
+    <button class="btn btn-ghost" onclick="showMenu()">Muuda seaded</button>
+  </div>
+  <button class="save-btn" onclick="openSaveOverlay()" style="margin-top:4px;">💾 Salvesta mäng</button>
+  <div class="weak-section" id="weak-section" style="display:none;">
+    <div class="weak-title">🎯 Harjuta neid!</div>
+    <div class="weak-pills" id="weak-pills"></div>
+  </div>
+</div>
+
+<!-- ══════════════ PANEELID ══════════════ -->
+
+<!-- Auhinnakirst -->
+<div class="overlay" id="prize-overlay">
+  <div class="panel">
+    <div class="prize-chest-big" id="prize-chest-icon">🎁</div>
+    <div class="panel-title ff" id="prize-title">Auhinnakirst!</div>
+    <div style="font-size:11px;color:#a89cc8;margin-bottom:3px;" id="prize-subtitle">Vapustavad auhinnad!</div>
+    <div class="prizes-grid" id="prizes-grid"></div>
+    <div class="btn-row"><button class="btn btn-gold" onclick="closePrize()">Tore! 🎉</button></div>
+  </div>
+</div>
+
+<!-- Kaotus -->
+<div class="overlay" id="defeat-overlay">
+  <div class="panel">
+    <div class="panel-emoji">😢</div>
+    <div class="panel-title ff">Ai-ai!</div>
+    <div style="font-size:12px;color:#a89cc8;margin:4px 0 12px;">Ära anna alla! Sa suudad! 💪</div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="retryBattle()">Proovi uuesti! 💪</button>
+      <button class="btn btn-ghost" onclick="endGame()">Lõpeta seiklus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pood -->
+<div class="overlay" id="shop-overlay">
+  <div class="panel">
+    <div class="panel-title ff">🛍️ Võlupood</div>
+    <div class="currency-bar"><span class="g">🪙 <span id="shop-gold">0</span></span><span class="d">💎 <span id="shop-dia">0</span></span></div>
+    <div class="shop-tabs">
+      <button class="shop-tab active" onclick="switchTab('potions',this)">🧪 Joogid</button>
+      <button class="shop-tab" onclick="switchTab('weapons',this)">⚔️ Relvad</button>
+      <button class="shop-tab" onclick="switchTab('costumes',this)">👗 Kostüümid</button>
+      <button class="shop-tab" onclick="switchTab('pets',this)">🐾 Lemmikud</button>
+      <button class="shop-tab" onclick="switchTab('achievements',this)">🏅 Saavutused</button>
+    </div>
+    <div class="shop-grid" id="shop-grid"></div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="closeShop()">Sulge</button></div>
+  </div>
+</div>
+
+<!-- Kaart -->
+<div class="overlay" id="map-overlay">
+  <div class="panel">
+    <div class="panel-title ff">🗺️ Maailmakaart</div>
+    <div style="font-size:11px;color:#a89cc8;margin-bottom:7px;">Võida vaenlasi uute maailmade avamiseks!</div>
+    <div class="world-grid" id="world-grid"></div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="closeMap()">Sulge</button></div>
+  </div>
+</div>
+
+<!-- Salvesta -->
+<div class="overlay" id="save-overlay">
+  <div class="panel">
+    <div class="panel-title ff">💾 Salvesta mäng</div>
+    <div class="save-instructions">
+      Vajuta allalaadimiseks, siis:<br>
+      <b>iPhone/iPad:</b> hoia faili peal sõrme → "Jaga" → salvesta
+    </div>
+    <div id="save-summary" style="font-size:12px;color:#c9b3f5;margin-bottom:10px;"></div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="doSaveDownload()">⬇️ Laadi alla</button>
+      <button class="btn btn-ghost" onclick="closeSaveOverlay()">Sulge</button>
+    </div>
+    <div id="save-status" style="font-size:11px;color:#2ecc71;margin-top:8px;display:none;">✅ Fail allalaaditud!</div>
+  </div>
+</div>
+
+</div>
+<script>
+// ═══════════════════════════════════════
+// HELI
+// ═══════════════════════════════════════
+let audioCtx=null, soundOn=true;
+function getAudioCtx(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
+function playTone(freq,type,duration,volume,startDelay,freqEnd){if(!soundOn)return;const ctx=getAudioCtx();if(!ctx)return;const t=ctx.currentTime+(startDelay||0);const osc=ctx.createOscillator();const gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);osc.type=type||'sine';osc.frequency.setValueAtTime(freq,t);if(freqEnd)osc.frequency.linearRampToValueAtTime(freqEnd,t+duration);gain.gain.setValueAtTime(volume||0.18,t);gain.gain.exponentialRampToValueAtTime(0.001,t+duration);osc.start(t);osc.stop(t+duration);}
+function sndCorrect(){playTone(523,'sine',.12,.22);playTone(659,'sine',.12,.18,.1);playTone(784,'sine',.2,.22,.2);}
+function sndWrong(){playTone(220,'sawtooth',.15,.15,0,170);playTone(160,'square',.12,.1,.12);}
+function sndVictory(){[523,659,784,1047].forEach((f,i)=>playTone(f,'sine',.18,.2,i*.1));playTone(1047,'sine',.4,.25,.45);}
+function sndDefeat(){playTone(400,'sawtooth',.2,.15,0,250);playTone(220,'sawtooth',.25,.15,.18,180);}
+function sndLevelUp(){[392,494,587,784,988].forEach((f,i)=>playTone(f,'sine',.14,.22,i*.08));}
+function sndChest(){[1047,1319,1568,2093].forEach((f,i)=>playTone(f,'sine',.25,.18,i*.12));playTone(880,'triangle',.35,.2,.1,1200);}
+function sndSpell(){playTone(600,'triangle',.08,.12,0,900);} // võlukepp (vaikimisi)
+function sndSpellTrident(){playTone(350,'sawtooth',.06,.14,0,600);playTone(500,'sawtooth',.08,.12,.05,800);playTone(700,'triangle',.1,.1,.1,500);}  // kolmhark — kolm kiiret lööki
+function sndSpellLightning(){playTone(120,'sawtooth',.04,.18,0,80);playTone(900,'square',.12,.2,.03,200);playTone(1200,'sine',.08,.15,.1,400);}  // välgunool — terav krõks + pragunemine
+function sndSpellStar(){[1047,1319,1568].forEach((f,i)=>playTone(f,'sine',.1,.16,i*.04));playTone(2093,'triangle',.2,.18,.14,800);}  // tähekilk — helisev tõus
+function sndSpellDeath(){playTone(80,'sawtooth',.18,.22,0,40);playTone(180,'square',.15,.18,.05,60);playTone(300,'triangle',.1,.1,.15,50);}  // surmatera — sügav möirin
+
+// Mängi relva õiget heli
+function sndWeapon(){
+  const wpnId=saveData.equippedWeapon||'wpn_stick';
+  if(wpnId==='wpn_trident')sndSpellTrident();
+  else if(wpnId==='wpn_lightning')sndSpellLightning();
+  else if(wpnId==='wpn_star')sndSpellStar();
+  else if(wpnId==='wpn_death')sndSpellDeath();
+  else sndSpell();
+}
+function sndHit(){playTone(180,'sawtooth',.12,.14,0,100);}
+function sndClick(){playTone(440,'sine',.06,.1);}
+function sndCombo(){playTone(880,'sine',.1,.2);playTone(1100,'sine',.12,.2,.08);}
+function sndAchievement(){[784,988,1175,1568].forEach((f,i)=>playTone(f,'sine',.16,.22,i*.09));playTone(1568,'sine',.3,.25,.4);}
+function updateSoundIcons(){document.getElementById('sound-toggle').textContent=soundOn?'🔊':'🔇';const nb=document.getElementById('snd-nav-btn');if(nb)nb.textContent=soundOn?'🔊':'🔇';}
+function toggleSound(){soundOn=!soundOn;updateSoundIcons();if(soundOn)sndClick();}
+
+// ═══════════════════════════════════════
+// ANDMED
+// ═══════════════════════════════════════
+const HEROES = [
+  { id:'fox',    name:'Rebasvõlur',  emoji:'🦊', hp:85,  atk:16, spells:['🔮','✨','🌟'], desc:'Tasakaalustatud' },
+  { id:'bunny',  name:'Jänesrüütel',emoji:'🐰', hp:120, atk:10, spells:['🛡️','💫','⭐'], desc:'Väga vastupidav' },
+  { id:'cat',    name:'Kassmaag',   emoji:'🐱', hp:65,  atk:24, spells:['⚡','💥','🔥'], desc:'Tugev rünnak' },
+  { id:'bear',   name:'Karusõdalane',emoji:'🐻',hp:110, atk:14, spells:['🌟','💥','⚔️'], desc:'Tugev ja visa' },
+  { id:'unicorn',name:'Ükssarvik',  emoji:'🦄', hp:90,  atk:18, spells:['🌈','✨','💖'], desc:'Maagiline tõuge' },
+];
+
+const WORLDS = [
+  { id:0, name:'Hämarik Mets',    banner:'🌑 Hämarik Mets',    emoji:'🌑', desc:'Siin elavad esimesed koletised', unlockAt:0,
+    monsters:[{name:'Väike vaim',emoji:'👻',hp:28,atk:5,gold:10,dia:0,xp:6,score:40},{name:'Limane lobu',emoji:'🟢',hp:22,atk:4,gold:8,dia:0,xp:5,score:35},{name:'Krõbe skelett',emoji:'💀',hp:24,atk:6,gold:9,dia:0,xp:5,score:38}]},
+  { id:1, name:'Nõiutud Loss',     banner:'🏚️ Nõiutud Loss',    emoji:'🏚️', desc:'Vana lossi kummitused ärkavad', unlockAt:5,
+    monsters:[{name:'Veritsev vampiir',emoji:'🧛',hp:42,atk:10,gold:16,dia:1,xp:10,score:75},{name:'Haisev zombi',emoji:'🧟',hp:45,atk:9,gold:15,dia:1,xp:10,score:72},{name:'Lendav deemon',emoji:'😈',hp:38,atk:12,gold:18,dia:1,xp:11,score:80}]},
+  { id:2, name:'Tulekõrb',         banner:'🔥 Tulekõrb',         emoji:'🌋', desc:'Põletav maa tuliste koletistega', unlockAt:12,
+    monsters:[{name:'Tulekoletis',emoji:'🔥',hp:65,atk:16,gold:26,dia:2,xp:18,score:130},{name:'Laavavurr',emoji:'🌋',hp:58,atk:18,gold:24,dia:2,xp:16,score:120},{name:'Põrguhaldjas',emoji:'👹',hp:62,atk:15,gold:22,dia:2,xp:15,score:115}]},
+  { id:3, name:'Katkine Maailm',   banner:'☠️ Katkine Maailm',   emoji:'☠️', desc:'Maailma lõpp on lähedal', unlockAt:20,
+    monsters:[{name:'Surmajumal',emoji:'💀',hp:90,atk:22,gold:36,dia:3,xp:26,score:200},{name:'Koletulik hüdra',emoji:'🐍',hp:85,atk:26,gold:40,dia:3,xp:28,score:220},{name:'Tumekurat',emoji:'🦇',hp:95,atk:20,gold:38,dia:3,xp:30,score:230}]},
+  { id:4, name:'Põrgu Sügavus',    banner:'👿 Põrgu Sügavus',    emoji:'👿', desc:'Kõige kohutavam paik maamunal!', unlockAt:30,
+    monsters:[{name:'Iidne draakon',emoji:'🐲',hp:150,atk:30,gold:70,dia:5,xp:45,score:380},{name:'Põrgu kuningas',emoji:'👿',hp:200,atk:28,gold:90,dia:6,xp:55,score:480},{name:'Hävitaja',emoji:'💀',hp:180,atk:35,gold:80,dia:5,xp:50,score:420}]},
+];
+
+// ═══ RELVAD ═══ (muudavad loitsu ja annavad rünnakuboonust)
+const WEAPONS = [
+  { id:'wpn_stick',    name:'Võlukepp',    emoji:'🪄',  cost:0,   costType:'gold',    atkBonus:0,  spells:['🪄','✨','🌟'], desc:'Algne relv',        burstEmoji:'✨', locked:false },
+  { id:'wpn_trident',  name:'Kolmhark',    emoji:'🔱',  cost:30,  costType:'gold',    atkBonus:4,  spells:['🔱','💫','⚡'], desc:'+4 rünnakule',      burstEmoji:'⚡', locked:false },
+  { id:'wpn_lightning',name:'Välgunool',   emoji:'⚡',  cost:80,  costType:'gold',    atkBonus:9,  spells:['⚡','💥','🌩️'], desc:'+9 rünnakule',      burstEmoji:'💥', locked:false },
+  { id:'wpn_star',     name:'Tähekilk',    emoji:'🌟',  cost:5,   costType:'diamond', atkBonus:14, spells:['🌟','💫','⭐'], desc:'+14 rünnakule',     burstEmoji:'🌟', locked:false },
+  { id:'wpn_death',    name:'Surmatera',   emoji:'💀',  cost:12,  costType:'diamond', atkBonus:22, spells:['💀','🖤','⚡'], desc:'+22 rünnakule',     burstEmoji:'💀', locked:false },
+];
+
+// ═══ KOSTÜÜMID ═══ (kangelase emoji muutub)
+const COSTUMES = [
+  { id:'cos_default',  name:'Algne rüü',   emoji:'',    cost:0,   costType:'gold',    desc:'Vaikimisi välimus',  suffix:'',   locked:false },
+  { id:'cos_hat',      name:'Kübarmüts',   emoji:'🎩',  cost:40,  costType:'gold',    desc:'Elegantne kübarmüts',suffix:'🎩', locked:false },
+  { id:'cos_hero',     name:'Superkangelane',emoji:'🦸',cost:100, costType:'gold',    desc:'Kangelase mantel',   suffix:'🦸', locked:false },
+  { id:'cos_crown',    name:'Kuninglik rüü',emoji:'👑', cost:8,   costType:'diamond', desc:'Kuninglik kroon',    suffix:'👑', locked:false },
+  { id:'cos_dragon',   name:'Draakonisoomus',emoji:'🐉',cost:18,  costType:'diamond', desc:'Draakonite jõud',    suffix:'🐉', locked:false },
+];
+
+// ═══ LEMMIKUD ═══
+const PETS = [
+  { id:'pet_cat',     name:'Väike kass',   emoji:'🐱', cost:30,  costType:'gold',    bonus:'Vedur! +5% kulda',      bonusFn:'goldBoost' },
+  { id:'pet_chick',   name:'Tibuke',       emoji:'🐥', cost:40,  costType:'gold',    bonus:'+3 TP pärast lahingut', bonusFn:'healBoost' },
+  { id:'pet_hamster', name:'Hamster',      emoji:'🐹', cost:60,  costType:'gold',    bonus:'+2 rünnakule',          bonusFn:'atkBoost' },
+  { id:'pet_dolphin', name:'Mini delfiin', emoji:'🐬', cost:5,   costType:'diamond', bonus:'KP +20%',               bonusFn:'xpBoost' },
+  { id:'pet_fox',     name:'Rebase sõber', emoji:'🦊', cost:8,   costType:'diamond', bonus:'+20 maksimaalne TP',    bonusFn:'hpBoost' },
+  { id:'pet_dragon',  name:'Draakoni muna',emoji:'🥚', cost:15,  costType:'diamond', bonus:'+5 rünnakujõudu',       bonusFn:'atkBoost2' },
+];
+
+const SHOP_POTIONS = [
+  { id:'potion_sm',   name:'Ravijook',       emoji:'🧪', cost:15, costType:'gold',    effect:'heal30', desc:'Taasta 30 TP' },
+  { id:'potion_lg',   name:'Suur ravijook',  emoji:'💊', cost:35, costType:'gold',    effect:'heal60', desc:'Taasta 60 TP' },
+  { id:'shield_item', name:'Võlukilp',       emoji:'🛡️', cost:25, costType:'gold',    effect:'shield', desc:'Blokeeri järgmine löök' },
+  { id:'double_gold', name:'Kullaõnn',       emoji:'🍀', cost:4,  costType:'diamond', effect:'goldx2', desc:'2× kulda järgmisest lahingust' },
+];
+
+// ═══ SAAVUTUSED ═══
+const ACHIEVEMENTS = [
+  { id:'ach_first',    name:'Esimene võit',         icon:'🌟', desc:'Võida esimene vaenlane',         check:g=>g.monstersKilled>=1,       title:'Algaja' },
+  { id:'ach_10',       name:'Koletiste küttar',      icon:'👹', desc:'Võida 10 vaenlast',              check:g=>g.monstersKilled>=10,      title:'Arvutaja' },
+  { id:'ach_50',       name:'Matemaatikakangelane',  icon:'🏆', desc:'Võida 50 vaenlast',              check:g=>g.monstersKilled>=50,      title:'Mataninja' },
+  { id:'ach_streak5',  name:'Tuleline',              icon:'🔥', desc:'5 järjest õiget vastust',        check:g=>g.bestStreak>=5,           title:'Kombokunst' },
+  { id:'ach_streak10', name:'Perfektne',             icon:'💯', desc:'10 järjest õiget vastust',       check:g=>g.bestStreak>=10,          title:'Katkematute' },
+  { id:'ach_gold100',  name:'Kullakoguja',           icon:'🪙', desc:'Kogu 100 kulda ühes mängus',     check:g=>g.sessionGold>=100,        title:'Kuldarmastaja' },
+  { id:'ach_dia20',    name:'Teemantkoguja',         icon:'💎', desc:'Kogu 20 teemanti kokku',         check:(g,sd)=>sd.totalDia>=20,      title:'Teemantsüda' },
+  { id:'ach_level5',   name:'Kogenenud võlur',       icon:'⬆️', desc:'Jõua 5. tasemele',              check:g=>g.level>=5,                title:'Kogenenud' },
+  { id:'ach_level10',  name:'Legendaarne võlur',     icon:'👑', desc:'Jõua 10. tasemele',             check:g=>g.level>=10,               title:'Legendaarne' },
+  { id:'ach_fast',     name:'Välkkiire',             icon:'⚡', desc:'Vasta ühe küsimuse alla 2 sek', check:()=>false, title:'Välguvõlur' }, // triggered specially
+];
+
+const PRIZE_TIERS = [
+  { every:3,  tier:'silver', emoji:'🎁', label:'Hõbekirst',    gold:[15,30],  dia:[0,1], xp:[20,35]  },
+  { every:7,  tier:'gold',   emoji:'🏆', label:'Kuldkirst',    gold:[40,70],  dia:[1,3], xp:[40,70]  },
+  { every:15, tier:'diamond',emoji:'💎', label:'Teemantkirst', gold:[80,140], dia:[4,8], xp:[80,120] },
+];
+
+const DIFFICULTY = {
+  easy:    { label:'🌸 Unine Õpilane',   timerSecs:0,  dmgMult:.6,  goldMult:1,   diaMult:1   },
+  medium:  { label:'⚡ Tubli Arvutaja',  timerSecs:10, dmgMult:1,   goldMult:1.3, diaMult:1.3 },
+  hard:    { label:'🔥 Matageenius',     timerSecs:5,  dmgMult:1.4, goldMult:1.7, diaMult:1.7 },
+  megapro: { label:'💀 Õpside Hirm',     timerSecs:3,  dmgMult:1.8, goldMult:2.2, diaMult:2.2 },
+};
+
+// ═══ TIITLID (parima saavutuse põhjal) ═══
+const TITLES = ['Algaja','Arvutaja','Kombokunst','Kuldarmastaja','Mataninja','Kogenenud','Katkematute','Teemantsüda','Välguvõlur','Legendaarne'];
+
+// ═══════════════════════════════════════
+// OLEK
+// ═══════════════════════════════════════
+let selectedTables=new Set(), chosenHero=HEROES[0], chosenDiff='easy';
+let gameState={}, gameActive=false;
+let timerInterval=null, answerLocked=false;
+let currentShopTab='potions', prizeCounter=0;
+let weakMap={};
+let correctAnswer=0, currentQuestionA=0, currentQuestionB=0;
+let questionStartTime=0;
+
+let saveData={
+  highScore:0, totalGold:0, totalDia:0,
+  ownedItems:[], equippedWeapon:'wpn_stick',
+  equippedCostume:'cos_default',
+  ownedPets:[], equippedPet:'',
+  unlockedAchievements:[],
+};
+try{const b=document.getElementById('save-data');if(b&&b.textContent.trim()!=='{}'){saveData={...saveData,...JSON.parse(b.textContent)};}}catch(e){}
+try{const ls=localStorage.getItem('voeluri_seiklus_v1');if(ls){const p=JSON.parse(ls);saveData.highScore=Math.max(saveData.highScore,p.highScore||0);saveData.totalGold=Math.max(saveData.totalGold,p.totalGold||0);saveData.totalDia=Math.max(saveData.totalDia,p.totalDia||0);if(p.ownedItems?.length)saveData.ownedItems=p.ownedItems;if(p.ownedPets?.length)saveData.ownedPets=p.ownedPets;if(p.equippedWeapon)saveData.equippedWeapon=p.equippedWeapon;if(p.equippedCostume)saveData.equippedCostume=p.equippedCostume;if(p.equippedPet)saveData.equippedPet=p.equippedPet;if(p.unlockedAchievements?.length)saveData.unlockedAchievements=p.unlockedAchievements;}}catch(e){}
+function persist(){try{localStorage.setItem('voeluri_seiklus_v1',JSON.stringify(saveData));}catch(e){}}
+
+// ═══════════════════════════════════════
+// SALVESTA FAILI
+// ═══════════════════════════════════════
+function openSaveOverlay(){
+  sndClick();
+  document.getElementById('save-summary').innerHTML=`Rekord: <b style="color:#f9e84d">${saveData.highScore} ⭐</b> | Kuld: <b style="color:#f0c040">${saveData.totalGold} 🪙</b> | Teemandid: <b style="color:#60d0ff">${saveData.totalDia} 💎</b><br>Saavutused: ${saveData.unlockedAchievements.length}/${ACHIEVEMENTS.length}`;
+  document.getElementById('save-status').style.display='none';
+  document.getElementById('save-overlay').classList.add('active');
+}
+function closeSaveOverlay(){sndClick();closeAllOverlays();}
+function doSaveDownload(){
+  sndClick();
+  try{
+    const html=document.documentElement.outerHTML;
+    const saveJson=JSON.stringify(saveData);
+    const updated=html.replace(/<script id="save-data" type="application\/json">[\s\S]*?<\/script>/,`<script id="save-data" type="application/json">${saveJson}<\/script>`);
+    const blob=new Blob([updated],{type:'text/html;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='voeluri-seiklus.html';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+    document.getElementById('save-status').style.display='block';sndVictory();
+  }catch(e){document.getElementById('save-status').style.display='block';document.getElementById('save-status').style.color='#ff9090';document.getElementById('save-status').textContent='Viga. Proovi uuesti.';}
+}
+
+// ═══════════════════════════════════════
+// SAAVUTUSED
+// ═══════════════════════════════════════
+let achPopupQueue=[], achPopupActive=false;
+
+function checkAchievements(){
+  ACHIEVEMENTS.forEach(ach=>{
+    if(saveData.unlockedAchievements.includes(ach.id)) return;
+    const unlocked=ach.check(gameState,saveData);
+    if(unlocked){
+      saveData.unlockedAchievements.push(ach.id);
+      persist();
+      queueAchievement(ach);
+    }
+  });
+}
+
+function unlockFastAchievement(){
+  const ach=ACHIEVEMENTS.find(a=>a.id==='ach_fast');
+  if(ach&&!saveData.unlockedAchievements.includes(ach.id)){
+    saveData.unlockedAchievements.push(ach.id);
+    persist();
+    queueAchievement(ach);
+  }
+}
+
+function queueAchievement(ach){
+  achPopupQueue.push(ach);
+  if(!achPopupActive) showNextAchievement();
+}
+
+function showNextAchievement(){
+  if(achPopupQueue.length===0){achPopupActive=false;return;}
+  achPopupActive=true;
+  const ach=achPopupQueue.shift();
+  sndAchievement();
+  const popup=document.getElementById('ach-popup');
+  document.getElementById('ach-popup-icon').textContent=ach.icon;
+  document.getElementById('ach-popup-name').textContent=ach.name;
+  document.getElementById('ach-popup-desc').textContent=ach.desc;
+  popup.classList.remove('hide');
+  popup.classList.add('show');
+  setTimeout(()=>{
+    popup.classList.add('hide');
+    popup.classList.remove('show');
+    setTimeout(()=>{popup.classList.remove('hide');showNextAchievement();},400);
+  },2800);
+}
+
+function getBestTitle(){
+  const earned=ACHIEVEMENTS.filter(a=>saveData.unlockedAchievements.includes(a.id)&&a.title);
+  if(earned.length===0) return '';
+  // Return highest-priority title based on order in TITLES array
+  let best='';
+  let bestIdx=-1;
+  earned.forEach(a=>{
+    const idx=TITLES.indexOf(a.title);
+    if(idx>bestIdx){bestIdx=idx;best=a.title;}
+  });
+  return best;
+}
+
+// ═══════════════════════════════════════
+// LÄHTESTAMINE
+// ═══════════════════════════════════════
+function init(){
+  buildStars();buildHeroes();buildTables();buildStreakDots();buildPrizePips();updateTitleSave();
+  // Ensure wpn_stick is always "owned"
+  if(!saveData.ownedItems.includes('wpn_stick')) saveData.ownedItems.push('wpn_stick');
+  if(!saveData.equippedWeapon) saveData.equippedWeapon='wpn_stick';
+  if(!saveData.equippedCostume) saveData.equippedCostume='cos_default';
+}
+function buildStars(){const c=document.getElementById('stars');for(let i=0;i<70;i++){const s=document.createElement('div');s.className='star';const sz=Math.random()*2.5+.5;s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${1.5+Math.random()*2}s;animation-delay:${Math.random()*2.5}s;`;c.appendChild(s);}}
+function buildHeroes(){
+  const row=document.getElementById('hero-row');row.innerHTML='';
+  HEROES.forEach(h=>{
+    const d=document.createElement('div');d.className='hero-card'+(h.id===chosenHero.id?' sel':'');
+    d.innerHTML=`<span class="hc-emoji">${h.emoji}</span><div class="hc-name">${h.name}</div><div class="hc-stat">${h.desc}</div>`;
+    d.addEventListener('click',()=>{sndClick();chosenHero=h;document.querySelectorAll('.hero-card').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');document.getElementById('title-hero').textContent=h.emoji;});
+    row.appendChild(d);
+  });
+}
+function buildTables(){const g=document.getElementById('tbl-grid');g.innerHTML='';for(let i=1;i<=10;i++){const b=document.createElement('button');b.className='tb';b.textContent='×'+i;b.dataset.n=i;b.addEventListener('click',()=>{sndClick();toggleTbl(i,b);});g.appendChild(b);}}
+function buildStreakDots(){const row=document.getElementById('streak-dots');row.innerHTML='';for(let i=0;i<5;i++){const d=document.createElement('div');d.className='streak-dot';d.id='sd-'+i;row.appendChild(d);}}
+const PRIZE_PIP_COUNT=5;
+function buildPrizePips(){const tr=document.getElementById('prize-track');tr.innerHTML='';for(let i=0;i<PRIZE_PIP_COUNT;i++){const p=document.createElement('div');p.className='prize-pip';p.id='pp-'+i;tr.appendChild(p);}}
+function updatePrizePips(){const filled=prizeCounter%3;for(let i=0;i<PRIZE_PIP_COUNT;i++){const p=document.getElementById('pp-'+i);if(p)p.className='prize-pip'+(i<filled?' lit':'');}const next=3-(prizeCounter%3);document.getElementById('prize-label').textContent=next===1?'Kirst järgmisena!':'Kirst '+next+' pärast';}
+function toggleTbl(n,b){if(selectedTables.has(n)){selectedTables.delete(n);b.classList.remove('on');}else{selectedTables.add(n);b.classList.add('on');}document.getElementById('go-btn').disabled=selectedTables.size===0;}
+function selAll(){sndClick();for(let i=1;i<=10;i++){selectedTables.add(i);document.querySelector(`.tb[data-n="${i}"]`).classList.add('on');}document.getElementById('go-btn').disabled=false;}
+function clrAll(){sndClick();selectedTables.clear();document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));document.getElementById('go-btn').disabled=true;}
+function pickDiff(diff,btn){sndClick();chosenDiff=diff;document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');}
+function updateTitleSave(){document.getElementById('hs-show').textContent=saveData.highScore;document.getElementById('dia-show').textContent=saveData.totalDia;document.getElementById('gold-show').textContent=saveData.totalGold;}
+
+// Get equipped weapon object
+function getWeapon(){return WEAPONS.find(w=>w.id===saveData.equippedWeapon)||WEAPONS[0];}
+function getCostume(){return COSTUMES.find(c=>c.id===saveData.equippedCostume)||COSTUMES[0];}
+function getHeroDisplay(){const cos=getCostume();return chosenHero.emoji+(cos.suffix||'');}
+
+// ═══════════════════════════════════════
+// MÄNGU ALUSTAMINE
+// ═══════════════════════════════════════
+function beginGame(){
+  getAudioCtx();sndClick();
+  weakMap={};gameActive=true;
+  document.getElementById('continue-btn').style.display='none';
+  document.getElementById('continue-info').style.display='none';
+  const hero=chosenHero;
+  const armorBonus=saveData.ownedItems.includes('armor1')?15:0;
+  const petHPBonus=saveData.equippedPet==='pet_fox'?20:0;
+  const wpn=getWeapon();
+  const petAtkBonus=saveData.equippedPet==='pet_hamster'?2:saveData.equippedPet==='pet_dragon'?5:0;
+  const maxHP=hero.hp+armorBonus+petHPBonus;
+  gameState={score:0,gold:0,diamonds:0,xp:0,xpToNext:50,level:1,heroHP:maxHP,heroMaxHP:maxHP,heroAtk:hero.atk+wpn.atkBonus+petAtkBonus,shielded:false,goldDoubled:false,streak:0,bestStreak:0,worldIdx:0,monstersKilled:0,correctAnswers:0,totalAnswers:0,currentMonster:null,monsterHP:0,monsterMaxHP:0,sessionGold:0,sessionDia:0};
+  prizeCounter=0;
+  const db=document.getElementById('diff-badge');db.textContent=DIFFICULTY[chosenDiff].label;db.className='hud-diff-badge '+chosenDiff;
+  setScreen('game-screen');updateHUD();updatePrizePips();spawnMonster();
+}
+function setScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function showMenu(){
+  sndClick();clearTimer();closeAllOverlays();setScreen('title-screen');updateTitleSave();
+  const contBtn=document.getElementById('continue-btn');const contInfo=document.getElementById('continue-info');
+  if(gameActive&&gameState.heroHP>0){contBtn.style.display='block';const world=WORLDS[Math.min(gameState.worldIdx,WORLDS.length-1)];contInfo.style.display='block';contInfo.innerHTML=`${world.emoji} ${world.name} · Tase ${gameState.level} · ⭐ ${gameState.score}`;}
+  else{contBtn.style.display='none';contInfo.style.display='none';}
+}
+function resumeGame(){sndClick();if(!gameActive)return;setScreen('game-screen');updateHUD();updatePrizePips();document.getElementById('monster-emoji').classList.remove('monster-dead','monster-hit');spawnMonster();}
+
+// ═══════════════════════════════════════
+// VAENLANE
+// ═══════════════════════════════════════
+function getWorld(){return WORLDS[Math.min(gameState.worldIdx,WORLDS.length-1)];}
+function spawnMonster(){
+  const world=getWorld();const m=world.monsters[Math.floor(Math.random()*world.monsters.length)];
+  const diff=DIFFICULTY[chosenDiff];const scale=1+(gameState.level-1)*0.12;
+  const mon={...m,hp:Math.round(m.hp*scale),maxHP:Math.round(m.hp*scale),atk:Math.round(m.atk*diff.dmgMult*scale)};
+  gameState.currentMonster=mon;gameState.monsterHP=mon.hp;gameState.monsterMaxHP=mon.maxHP;
+  document.getElementById('monster-emoji').textContent=mon.emoji;document.getElementById('monster-name').textContent=mon.name;
+  document.getElementById('world-banner').textContent=world.banner;document.getElementById('world-label').textContent=world.name;
+  updateMonsterHP();updateHUD();newQuestion();
+}
+function updateMonsterHP(){const pct=Math.max(0,gameState.monsterHP/gameState.monsterMaxHP*100);document.getElementById('m-hp-fill').style.width=pct+'%';document.getElementById('m-hp-text').textContent=`❤️ ${Math.max(0,gameState.monsterHP)}/${gameState.monsterMaxHP}`;}
+
+// ═══════════════════════════════════════
+// NÕRKUSTE JÄLGIJA
+// ═══════════════════════════════════════
+function recordAnswer(a,b,isCorrect){if(!weakMap[a])weakMap[a]={};if(!weakMap[a][b])weakMap[a][b]={wrong:0,correct:0};if(isCorrect)weakMap[a][b].correct++;else weakMap[a][b].wrong++;}
+function getWeakFacts(minWrong=2){const facts=[];for(const a in weakMap){for(const b in weakMap[a]){const {wrong,correct}=weakMap[a][b];if(wrong>=minWrong){const rate=wrong/(wrong+correct);facts.push({a:parseInt(a),b:parseInt(b),wrong,correct,rate});}}}return facts.sort((x,y)=>y.rate-x.rate);}
+function pickQuestion(){
+  const tables=[...selectedTables];const weak=getWeakFacts(2);const relevantWeak=weak.filter(f=>tables.includes(f.a)||tables.includes(f.b));
+  if(relevantWeak.length>0&&Math.random()<0.6){const pool=relevantWeak.slice(0,3);const chosen=pool[Math.floor(Math.random()*pool.length)];return{a:chosen.a,b:chosen.b,isDrill:true};}
+  return{a:tables[Math.floor(Math.random()*tables.length)],b:Math.floor(Math.random()*10)+1,isDrill:false};
+}
+
+// ═══════════════════════════════════════
+// KÜSIMUS + TAIMER
+// ═══════════════════════════════════════
+function newQuestion(){
+  answerLocked=false;clearTimer();document.querySelectorAll('.weak-toast').forEach(e=>e.remove());
+  const q=pickQuestion();currentQuestionA=q.a;currentQuestionB=q.b;correctAnswer=q.a*q.b;
+  document.getElementById('q-text').textContent=`${q.a} × ${q.b} = ?`;
+  questionStartTime=Date.now();
+  if(q.isDrill){const arena=document.getElementById('arena');const t=document.createElement('div');t.className='weak-toast';t.textContent=`🎯 Harjuta: ${q.a} × ${q.b}`;arena.appendChild(t);setTimeout(()=>t.remove(),2200);}
+  const wrongs=new Set();while(wrongs.size<3){const delta=(Math.floor(Math.random()*5)+1)*(Math.random()<.5?1:-1);const w=correctAnswer+delta*(Math.floor(Math.random()*3)+1);if(w>0&&w!==correctAnswer&&!wrongs.has(w))wrongs.add(w);}
+  const opts=[correctAnswer,...wrongs].sort(()=>Math.random()-.5);
+  const grid=document.getElementById('ans-grid');grid.innerHTML='';
+  opts.forEach(v=>{const btn=document.createElement('button');btn.className='ans-btn';btn.textContent=v;btn.addEventListener('touchend',function(e){e.preventDefault();if(!answerLocked)handleAnswer(v,btn);},{passive:false});btn.addEventListener('click',function(){if(!answerLocked)handleAnswer(v,btn);});grid.appendChild(btn);});
+  const diff=DIFFICULTY[chosenDiff];if(diff.timerSecs>0)startTimer(diff.timerSecs);else document.getElementById('timer-bar').style.width='100%';
+}
+function startTimer(secs){
+  let elapsed=0;const total=secs*1000;const tick=80;document.getElementById('timer-bar').style.width='100%';
+  timerInterval=setInterval(()=>{elapsed+=tick;const pct=Math.max(0,100-(elapsed/total*100));document.getElementById('timer-bar').style.width=pct+'%';document.getElementById('timer-bar').style.background=pct>50?'linear-gradient(90deg,#3bb8e8,#c87aff)':`hsl(${Math.round(pct*1.2)},80%,55%)`;if(elapsed>=total){clearTimer();if(!answerLocked)timeUp();}},tick);
+}
+function clearTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}}
+function timeUp(){answerLocked=true;sndWrong();recordAnswer(currentQuestionA,currentQuestionB,false);document.querySelectorAll('.ans-btn').forEach(b=>{if(parseInt(b.textContent)===correctAnswer)b.classList.add('correct');});gameState.streak=0;updateStreakUI();monsterAttack();setTimeout(()=>{if(gameState.heroHP>0)newQuestion();},700);}
+
+// ═══════════════════════════════════════
+// VASTAMINE
+// ═══════════════════════════════════════
+function handleAnswer(val,btn){
+  answerLocked=true;clearTimer();gameState.totalAnswers++;
+  const isCorrect=(val===correctAnswer);
+  recordAnswer(currentQuestionA,currentQuestionB,isCorrect);
+  if(isCorrect){
+    btn.classList.add('correct');sndCorrect();
+    // Fast answer check
+    if(Date.now()-questionStartTime<2000) unlockFastAchievement();
+    gameState.correctAnswers++;gameState.streak++;
+    if(gameState.streak>gameState.bestStreak)gameState.bestStreak=gameState.streak;
+    if(gameState.streak>=3)setTimeout(sndCombo,160);
+    updateStreakUI();dealDamage();
+  } else {
+    btn.classList.add('wrong-ans');sndWrong();
+    document.querySelectorAll('.ans-btn').forEach(b=>{if(parseInt(b.textContent)===correctAnswer)b.classList.add('correct');});
+    gameState.streak=0;updateStreakUI();monsterAttack();setTimeout(()=>{if(gameState.heroHP>0)newQuestion();},700);
+  }
+}
+
+// ═══════════════════════════════════════
+// LAHING
+// ═══════════════════════════════════════
+function dealDamage(){
+  const mon=gameState.currentMonster;const combo=Math.min(gameState.streak,5);
+  const dmg=Math.round(gameState.heroAtk*(1+combo*.15));gameState.monsterHP-=dmg;
+  sndWeapon();
+  const hf=document.getElementById('hero-fighter');hf.classList.add('attacking');setTimeout(()=>hf.classList.remove('attacking'),450);
+  const wpn=getWeapon();const arena=document.getElementById('arena');
+  const sp=document.createElement('div');sp.className='spell-proj '+wpn.id;
+  sp.textContent=wpn.spells[Math.floor(Math.random()*wpn.spells.length)];
+  const hr=document.getElementById('hero-fighter-emoji').getBoundingClientRect();
+  const mr=document.getElementById('monster-emoji').getBoundingClientRect();
+  const ar=arena.getBoundingClientRect();
+  const sx=hr.left-ar.left+hr.width/2;const sy=hr.top-ar.top+hr.height/2;
+  const tx=(mr.left-ar.left+mr.width/2)-sx;const ty=(mr.top-ar.top+mr.height/2)-sy;
+  sp.style.cssText+=`left:${sx}px;top:${sy}px;--tx:${tx}px;--ty:${ty}px;`;
+  arena.appendChild(sp);
+  const flyDur=wpn.id==='wpn_lightning'?320:wpn.id==='wpn_death'?360:wpn.id==='wpn_star'?570:wpn.id==='wpn_trident'?420:500;
+  setTimeout(()=>sp.remove(),flyDur+80);
+  setTimeout(()=>{
+    showDmgNum(dmg,false);
+    const burst=document.createElement('div');burst.className='spell-burst '+wpn.id;burst.textContent=wpn.burstEmoji;
+    burst.style.cssText=`left:${mr.left-ar.left+mr.width/2-20}px;top:${mr.top-ar.top}px;`;
+    arena.appendChild(burst);setTimeout(()=>burst.remove(),560);
+    document.getElementById('monster-emoji').classList.add('monster-hit');
+    setTimeout(()=>document.getElementById('monster-emoji').classList.remove('monster-hit'),400);
+  },flyDur-50);
+  const pts=Math.round(mon.score*(1+(gameState.level-1)*.1)*(1+combo*.1));
+  gameState.score+=pts;showFloat(`+${pts}⭐`,'#f9e84d','q-text');
+  if(combo>1)setTimeout(()=>showFloat(`🔥 x${combo}!`,'#ff8c00','q-text'),300);
+  updateHUD();updateMonsterHP();
+  checkAchievements();
+  if(gameState.monsterHP<=0)monsterDefeated();
+  else setTimeout(()=>newQuestion(),flyDur+100);
+}
+
+function monsterAttack(){
+  if(gameState.heroHP<=0)return;const mon=gameState.currentMonster;if(!mon)return;
+  const dmg=Math.round(mon.atk*(Math.random()*.4+.8));
+  if(gameState.shielded){showFloat('🛡️ Blokeeritud!','#3bb8e8','hero-fighter');gameState.shielded=false;document.getElementById('shield-badge').style.opacity='.3';return;}
+  sndHit();const hf2=document.getElementById('hero-fighter');hf2.classList.add('hurt');setTimeout(()=>hf2.classList.remove('hurt'),400);
+  gameState.heroHP=Math.max(0,gameState.heroHP-dmg);showDmgNum(dmg,true);showFloat(`-${dmg}💔`,'#ff6060','hero-fighter');updateHeroHP();
+  if(gameState.heroHP<=0)setTimeout(showDefeat,300);
+}
+
+function monsterDefeated(){
+  const mon=gameState.currentMonster;document.getElementById('monster-emoji').classList.add('monster-dead');clearTimer();sndVictory();
+  gameState.monstersKilled++;prizeCounter++;
+  const diff=DIFFICULTY[chosenDiff];const petGoldBonus=saveData.equippedPet==='pet_cat'?1.05:1;
+  const mult=diff.goldMult*(gameState.goldDoubled?2:1)*petGoldBonus;
+  const goldEarned=Math.round((mon.gold+Math.floor(gameState.streak/3)*5)*mult);
+  const diaEarned=Math.round((mon.dia||0)*diff.diaMult);
+  const xpMult=saveData.equippedPet==='pet_dolphin'?1.2:1;const xpEarned=Math.round(mon.xp*xpMult);
+  gameState.gold+=goldEarned;gameState.diamonds+=diaEarned;gameState.sessionGold+=goldEarned;gameState.sessionDia+=diaEarned;saveData.totalGold+=goldEarned;saveData.totalDia+=diaEarned;gameState.goldDoubled=false;
+  if(saveData.equippedPet==='pet_chick'){gameState.heroHP=Math.min(gameState.heroHP+3,gameState.heroMaxHP);showFloat('+3❤️','#44ff88','hero-fighter');}
+  let leveledUp=false;gameState.xp+=xpEarned;
+  while(gameState.xp>=gameState.xpToNext){gameState.xp-=gameState.xpToNext;gameState.level++;gameState.xpToNext=Math.round(gameState.xpToNext*1.5);gameState.heroMaxHP+=5;gameState.heroHP=Math.min(gameState.heroHP+20,gameState.heroMaxHP);leveledUp=true;}
+  const nextWorld=WORLDS.find(w=>w.unlockAt===gameState.monstersKilled);if(nextWorld)gameState.worldIdx=nextWorld.id;
+  persist();updateHUD();updatePrizePips();checkAchievements();
+  if(leveledUp){sndLevelUp();showLevelUpFX();}
+  const isPrizeTurn=prizeCounter%3===0;
+  if(isPrizeTurn)setTimeout(()=>showPrizeChest(goldEarned,diaEarned,xpEarned),700);
+  else{showInlineRewards(mon,goldEarned,diaEarned,xpEarned,leveledUp);setTimeout(()=>{document.getElementById('monster-emoji').classList.remove('monster-dead');spawnMonster();},1400);}
+}
+
+function showInlineRewards(mon,gold,dia,xp,leveledUp){
+  const arena=document.getElementById('arena');document.querySelectorAll('.victory-banner').forEach(e=>e.remove());
+  const chips=[`<span class="banner-chip">🪙 +${gold}</span>`];
+  if(dia>0)chips.push(`<span class="banner-chip dia">💎 +${dia}</span>`);
+  chips.push(`<span class="banner-chip xp">✨ +${xp} KP</span>`);
+  if(leveledUp)chips.push(`<span class="banner-chip lvl">⬆️ ${gameState.level}. tase!</span>`);
+  const banner=document.createElement('div');banner.className='victory-banner';banner.innerHTML=chips.join('');
+  arena.appendChild(banner);setTimeout(()=>{banner.style.transition='opacity .35s';banner.style.opacity='0';},1100);setTimeout(()=>banner.remove(),1450);
+}
+
+function showPrizeChest(gold,dia,xp){
+  sndChest();let tier=PRIZE_TIERS[0];if(prizeCounter%15===0)tier=PRIZE_TIERS[2];else if(prizeCounter%7===0)tier=PRIZE_TIERS[1];
+  const bonusGold=Math.round(tier.gold[0]+Math.random()*(tier.gold[1]-tier.gold[0]));
+  const bonusDia=tier.dia[0]+Math.floor(Math.random()*(tier.dia[1]-tier.dia[0]+1));
+  const bonusXp=Math.round(tier.xp[0]+Math.random()*(tier.xp[1]-tier.xp[0]));
+  gameState.gold+=bonusGold;gameState.diamonds+=bonusDia;gameState.sessionGold+=bonusGold;gameState.sessionDia+=bonusDia;saveData.totalGold+=bonusGold;saveData.totalDia+=bonusDia;
+  const unownedPets=PETS.filter(p=>!saveData.ownedPets.includes(p.id)&&p.costType==='gold');
+  const petPrize=tier.tier==='gold'&&unownedPets.length>0&&Math.random()<.3?unownedPets[0]:null;
+  if(petPrize){saveData.ownedPets.push(petPrize.id);persist();}
+  document.getElementById('prize-chest-icon').textContent=tier.emoji;document.getElementById('prize-title').textContent=tier.label+'!';document.getElementById('prize-subtitle').textContent='Suurepärane! Sinu auhinnad:';
+  const grid=document.getElementById('prizes-grid');grid.innerHTML='';
+  grid.innerHTML=[
+    `<div class="prize-card gold-card"><span class="pc-emoji">🪙</span><div class="pc-val">+${gold+bonusGold}</div><div class="pc-lbl">Kuld</div></div>`,
+    bonusDia>0||dia>0?`<div class="prize-card diamond-card"><span class="pc-emoji">💎</span><div class="pc-val">+${dia+bonusDia}</div><div class="pc-lbl">Teemandid</div></div>`:'',
+    `<div class="prize-card xp-card"><span class="pc-emoji">✨</span><div class="pc-val">+${xp+bonusXp}</div><div class="pc-lbl">KP</div></div>`,
+    petPrize?`<div class="prize-card pet-card"><span class="pc-emoji">${petPrize.emoji}</span><div class="pc-val">${petPrize.name}</div><div class="pc-lbl">Lemmik avatud! 🎉</div></div>`:'',
+  ].join('');
+  persist();updateHUD();document.getElementById('prize-overlay').classList.add('active');
+}
+
+function closePrize(){sndClick();closeAllOverlays();setTimeout(()=>{document.getElementById('monster-emoji').classList.remove('monster-dead');spawnMonster();},200);}
+function showDefeat(){clearTimer();sndDefeat();document.getElementById('defeat-overlay').classList.add('active');}
+function retryBattle(){sndClick();closeAllOverlays();gameState.heroHP=Math.round(gameState.heroMaxHP*.5);updateHeroHP();document.getElementById('monster-emoji').classList.remove('monster-dead','monster-hit');gameState.monsterHP=gameState.monsterMaxHP;updateMonsterHP();newQuestion();}
+function endGame(){
+  sndClick();closeAllOverlays();gameActive=false;
+  document.getElementById('continue-btn').style.display='none';document.getElementById('continue-info').style.display='none';
+  const isRecord=gameState.score>saveData.highScore;if(isRecord){saveData.highScore=gameState.score;persist();}
+  document.getElementById('res-icon').textContent=isRecord?'🏆':'✨';document.getElementById('res-title').textContent=isRecord?'Uus rekord! 🎉':'Seiklus lõppes!';
+  document.getElementById('res-score').textContent=gameState.score;document.getElementById('record-badge').style.display=isRecord?'inline-block':'none';
+  document.getElementById('rs-correct').textContent=gameState.correctAnswers;document.getElementById('rs-monsters').textContent=gameState.monstersKilled;document.getElementById('rs-gold').textContent=gameState.sessionGold;document.getElementById('rs-dia').textContent=gameState.sessionDia;
+  if(isRecord)setTimeout(sndVictory,200);
+  const weak=getWeakFacts(1);const section=document.getElementById('weak-section');const pills=document.getElementById('weak-pills');
+  if(weak.length>0){pills.innerHTML=weak.slice(0,6).map(f=>`<div class="weak-pill">${f.a}×${f.b}=${f.a*f.b} <span style="font-size:9px;opacity:.6;">(${f.wrong}×vale)</span></div>`).join('');section.style.display='block';}
+  else section.style.display='none';
+  setScreen('result-screen');
+}
+
+// ═══════════════════════════════════════
+// POOD
+// ═══════════════════════════════════════
+let timerPausedAt=0; // remaining ms when paused
+
+function pauseTimer(){
+  // Save how much time was left
+  if(timerInterval){
+    clearTimer();
+    timerPausedAt=Date.now(); // mark pause time — we'll resume with penalty
+  }
+}
+
+function resumeTimerWithPenalty(){
+  // After closing shop/menu, give max 5 seconds regardless of what was left
+  // This prevents using overlays to cheat extra thinking time
+  const diff=DIFFICULTY[chosenDiff];
+  if(diff.timerSecs>0 && !answerLocked){
+    // Resume with at most 5 seconds — read current bar width to see what's left
+    const bar=document.getElementById('timer-bar');
+    const currentPct=parseFloat(bar.style.width||'100');
+    // Cap at 50% = 5 sec out of 10sec, or whatever 5sec represents of the diff
+    const maxPct=Math.min(currentPct, (5/diff.timerSecs)*100);
+    bar.style.width=maxPct+'%';
+    // Restart timer from this capped percentage
+    const remainingMs=Math.round((maxPct/100)*diff.timerSecs*1000);
+    startTimerFromMs(remainingMs);
+  }
+}
+
+function startTimerFromMs(ms){
+  if(ms<=0){if(!answerLocked)timeUp();return;}
+  let elapsed=0;const total=ms;const tick=80;
+  timerInterval=setInterval(()=>{
+    elapsed+=tick;
+    const pct=Math.max(0,100-(elapsed/total*100));
+    const bar=document.getElementById('timer-bar');
+    bar.style.width=pct+'%';
+    bar.style.background=pct>50?'linear-gradient(90deg,#3bb8e8,#c87aff)':`hsl(${Math.round(pct*1.2)},80%,55%)`;
+    if(elapsed>=total){clearTimer();if(!answerLocked)timeUp();}
+  },tick);
+}
+
+function openShop(){
+  sndClick();
+  pauseTimer();
+  document.getElementById('shop-gold').textContent=gameState.gold;
+  document.getElementById('shop-dia').textContent=gameState.diamonds;
+  renderShopTab(currentShopTab);
+  document.getElementById('shop-overlay').classList.add('active');
+}
+
+function closeShop(){
+  sndClick();
+  closeAllOverlays();
+  resumeTimerWithPenalty();
+}
+
+function switchTab(tab,btn){sndClick();currentShopTab=tab;document.querySelectorAll('.shop-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderShopTab(tab);}
+
+function renderShopTab(tab){
+  const grid=document.getElementById('shop-grid');grid.innerHTML='';
+  if(tab==='potions'){
+    SHOP_POTIONS.forEach(item=>{
+      const d=document.createElement('div');d.className='shop-item';
+      const costEmoji=item.costType==='diamond'?'💎':'🪙';const costClass=item.costType==='diamond'?' diamond-cost':'';
+      d.innerHTML=`<span class="si-emoji">${item.emoji}</span><div class="si-name">${item.name}</div><div class="si-cost${costClass}">${costEmoji} ${item.cost}</div><div style="font-size:10px;color:#a89cc8;margin-top:2px;">${item.desc}</div>`;
+      d.addEventListener('click',()=>buyPotion(item));grid.appendChild(d);
+    });
+  } else if(tab==='weapons'){
+    WEAPONS.forEach(item=>{
+      const owned=saveData.ownedItems.includes(item.id);const equipped=saveData.equippedWeapon===item.id;
+      const d=document.createElement('div');d.className='shop-item'+(owned?' owned':'')+(equipped?' equipped':'');
+      const costEmoji=item.costType==='diamond'?'💎':'🪙';const costClass=item.costType==='diamond'?' diamond-cost':'';
+      const badge=equipped?'<div class="si-badge equipped-badge">Seljas</div>':owned?'<div class="si-badge owned-badge">Olemas</div>':item.cost===0?'<div class="si-badge owned-badge">Vaikimisi</div>':'';
+      const costTxt=item.cost===0?'<div class="si-cost">Tasuta</div>':`<div class="si-cost${costClass}">${costEmoji} ${item.cost}</div>`;
+      d.innerHTML=`<span class="si-emoji">${item.emoji}</span><div class="si-name">${item.name}</div>${costTxt}${badge}<div style="font-size:10px;color:#a89cc8;margin-top:2px;">${item.desc}</div>`;
+      if(!owned&&item.cost>0)d.addEventListener('click',()=>buyWeapon(item));
+      else if(owned&&!equipped)d.addEventListener('click',()=>equipWeapon(item));
+      grid.appendChild(d);
+    });
+  } else if(tab==='costumes'){
+    COSTUMES.forEach(item=>{
+      const owned=saveData.ownedItems.includes(item.id)||item.cost===0;const equipped=saveData.equippedCostume===item.id;
+      const d=document.createElement('div');d.className='shop-item'+(owned?' owned':'')+(equipped?' equipped':'');
+      const costEmoji=item.costType==='diamond'?'💎':'🪙';const costClass=item.costType==='diamond'?' diamond-cost':'';
+      const badge=equipped?'<div class="si-badge equipped-badge">Seljas</div>':owned?'<div class="si-badge owned-badge">Olemas</div>':'';
+      const costTxt=item.cost===0?'<div class="si-cost">Tasuta</div>':`<div class="si-cost${costClass}">${costEmoji} ${item.cost}</div>`;
+      const preview=chosenHero.emoji+(item.suffix||'');
+      d.innerHTML=`<span class="si-emoji">${item.emoji||preview}</span><div class="si-name">${item.name}</div>${costTxt}${badge}<div style="font-size:10px;color:#a89cc8;margin-top:2px;">${item.desc}</div>`;
+      if(!owned)d.addEventListener('click',()=>buyCostume(item));
+      else if(!equipped)d.addEventListener('click',()=>equipCostume(item));
+      grid.appendChild(d);
+    });
+  } else if(tab==='pets'){
+    PETS.forEach(item=>{
+      const owned=saveData.ownedPets.includes(item.id);const equipped=saveData.equippedPet===item.id;
+      const d=document.createElement('div');d.className='shop-item'+(owned?' owned':'')+(equipped?' equipped':'');
+      const costEmoji=item.costType==='diamond'?'💎':'🪙';const costClass=item.costType==='diamond'?' diamond-cost':'';
+      const badge=equipped?'<div class="si-badge equipped-badge">Seljas</div>':owned?'<div class="si-badge owned-badge">Olemas</div>':'';
+      d.innerHTML=`<span class="si-emoji">${item.emoji}</span><div class="si-name">${item.name}</div><div class="si-cost${costClass}">${costEmoji} ${item.cost}</div>${badge}<div style="font-size:10px;color:#a89cc8;margin-top:2px;">${item.bonus}</div>`;
+      if(!owned)d.addEventListener('click',()=>buyPet(item));
+      else if(!equipped)d.addEventListener('click',()=>equipPet(item));
+      grid.appendChild(d);
+    });
+  } else if(tab==='achievements'){
+    // Use ach-list instead of shop-grid for achievements
+    grid.className='ach-list';
+    ACHIEVEMENTS.forEach(ach=>{
+      const done=saveData.unlockedAchievements.includes(ach.id);
+      const d=document.createElement('div');d.className='ach-row'+(done?' done':'');
+      d.innerHTML=`<div class="ach-row-icon">${ach.icon}</div><div class="ach-row-info"><div class="ach-row-name">${ach.name}</div><div class="ach-row-desc">${ach.desc}${ach.title?' · Tiitel: "'+ach.title+'"':''}</div></div><div class="ach-row-badge">${done?'✅':'🔒'}</div>`;
+      grid.appendChild(d);
+    });
+    return;
+  }
+  grid.className='shop-grid';
+}
+
+function buyPotion(item){
+  const cur=item.costType==='diamond'?gameState.diamonds:gameState.gold;
+  if(cur<item.cost){sndWrong();showFloat('Pole piisavalt! 💸','#ff8080','shop-gold');return;}
+  sndCorrect();if(item.costType==='diamond')gameState.diamonds-=item.cost;else gameState.gold-=item.cost;
+  if(item.effect==='heal30'){const h=Math.min(30,gameState.heroMaxHP-gameState.heroHP);gameState.heroHP+=h;showFloat(`+${h}❤️`,'#44ff88','hero-fighter');}
+  if(item.effect==='heal60'){const h=Math.min(60,gameState.heroMaxHP-gameState.heroHP);gameState.heroHP+=h;showFloat(`+${h}❤️`,'#44ff88','hero-fighter');}
+  if(item.effect==='shield'){gameState.shielded=true;document.getElementById('shield-badge').style.opacity='1';showFloat('🛡️ Kilp!','#3bb8e8','hero-fighter');}
+  if(item.effect==='goldx2'){gameState.goldDoubled=true;showFloat('🍀 2× Kuld!','#f9e84d','hero-fighter');}
+  updateHeroHP();document.getElementById('shop-gold').textContent=gameState.gold;document.getElementById('shop-dia').textContent=gameState.diamonds;document.getElementById('gold-val').textContent=gameState.gold;document.getElementById('dia-val').textContent=gameState.diamonds;
+  renderShopTab('potions');
+}
+function buyWeapon(item){
+  const cur=item.costType==='diamond'?gameState.diamonds:gameState.gold;
+  if(cur<item.cost){sndWrong();showFloat('Pole piisavalt! 💸','#ff8080','shop-gold');return;}
+  sndCorrect();if(item.costType==='diamond')gameState.diamonds-=item.cost;else gameState.gold-=item.cost;
+  saveData.ownedItems.push(item.id);equipWeapon(item);
+  document.getElementById('shop-gold').textContent=gameState.gold;document.getElementById('shop-dia').textContent=gameState.diamonds;
+}
+function equipWeapon(item){
+  sndClick();saveData.equippedWeapon=item.id;
+  if(gameState.heroAtk!==undefined){const wpn=getWeapon();const petAtkBonus=saveData.equippedPet==='pet_hamster'?2:saveData.equippedPet==='pet_dragon'?5:0;gameState.heroAtk=chosenHero.atk+wpn.atkBonus+petAtkBonus;}
+  persist();renderShopTab('weapons');updateHUD();
+}
+function buyCostume(item){
+  const cur=item.costType==='diamond'?gameState.diamonds:gameState.gold;
+  if(cur<item.cost){sndWrong();showFloat('Pole piisavalt! 💸','#ff8080','shop-gold');return;}
+  sndCorrect();if(item.costType==='diamond')gameState.diamonds-=item.cost;else gameState.gold-=item.cost;
+  saveData.ownedItems.push(item.id);equipCostume(item);
+  document.getElementById('shop-gold').textContent=gameState.gold;document.getElementById('shop-dia').textContent=gameState.diamonds;
+}
+function equipCostume(item){sndClick();saveData.equippedCostume=item.id;persist();renderShopTab('costumes');updateHUD();}
+function buyPet(item){
+  const cur=item.costType==='diamond'?gameState.diamonds:gameState.gold;
+  if(cur<item.cost){sndWrong();showFloat('Pole piisavalt! 💸','#ff8080','shop-gold');return;}
+  sndCorrect();if(item.costType==='diamond')gameState.diamonds-=item.cost;else gameState.gold-=item.cost;
+  saveData.ownedPets.push(item.id);equipPet(item);
+  document.getElementById('shop-gold').textContent=gameState.gold;document.getElementById('shop-dia').textContent=gameState.diamonds;
+}
+function equipPet(item){sndClick();saveData.equippedPet=item.id;persist();renderShopTab('pets');updateHUD();}
+
+// ═══════════════════════════════════════
+// KAART
+// ═══════════════════════════════════════
+function openMap(){
+  sndClick();pauseTimer();
+  const grid=document.getElementById('world-grid');grid.innerHTML='';
+  WORLDS.forEach(w=>{
+    const unlocked=gameState.monstersKilled>=w.unlockAt;const current=w.id===gameState.worldIdx;
+    const d=document.createElement('div');d.className='world-row'+(unlocked?'':' locked')+(current?' current':'');
+    d.innerHTML=`<div class="world-emoji">${w.emoji}</div><div class="world-info"><div class="world-name ff">${w.name}</div><div class="world-desc">${unlocked?w.desc:'Võida '+w.unlockAt+' vaenlast, et avada'}</div></div><div style="font-size:16px;">${unlocked?(current?'⚔️':'✅'):'🔒'}</div>`;
+    if(unlocked&&!current)d.addEventListener('click',()=>{sndClick();gameState.worldIdx=w.id;closeMap();});
+    grid.appendChild(d);
+  });
+  document.getElementById('map-overlay').classList.add('active');
+}
+function closeMap(){sndClick();closeAllOverlays();resumeTimerWithPenalty();}
+function closeAllOverlays(){document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('active'));}
+
+// ═══════════════════════════════════════
+// HUD
+// ═══════════════════════════════════════
+function updateHUD(){
+  document.getElementById('score-val').textContent=gameState.score;
+  document.getElementById('gold-val').textContent=gameState.gold;
+  document.getElementById('dia-val').textContent=gameState.diamonds;
+  document.getElementById('lv-label').textContent='Tase '+gameState.level;
+  document.getElementById('xp-label').textContent=gameState.xp+'/'+gameState.xpToNext+' KP';
+  document.getElementById('xp-fill').style.width=(gameState.xp/gameState.xpToNext*100)+'%';
+  const heroDisplay=getHeroDisplay();
+  document.getElementById('hero-avatar').textContent=heroDisplay;
+  const title=getBestTitle();
+  document.getElementById('hero-name-disp').textContent=chosenHero.name+(gameState.level>1?` (${gameState.level}. tase)`:'');
+  document.getElementById('hero-title-disp').textContent=title?`"${title}"`:'';
+  document.getElementById('hero-fighter-emoji').textContent=heroDisplay;
+  document.getElementById('hero-fighter-name').textContent=chosenHero.name;
+  document.getElementById('hero-fighter-title').textContent=title?`"${title}"`:'';
+  const pet=saveData.equippedPet?PETS.find(p=>p.id===saveData.equippedPet):null;
+  document.getElementById('equipped-pet').textContent=pet?pet.emoji:'';
+  updateHeroHP();
+}
+function updateHeroHP(){
+  const pct=Math.max(0,gameState.heroHP/gameState.heroMaxHP*100);
+  document.getElementById('hero-hp-fill').style.width=pct+'%';
+  document.getElementById('hero-hp-text').textContent=`❤️ ${Math.max(0,gameState.heroHP)}/${gameState.heroMaxHP}`;
+  document.getElementById('hero-hp-fill').style.background=pct<30?'linear-gradient(90deg,#e84040,#ff6060)':'linear-gradient(90deg,#e74c8b,#ff6b6b)';
+}
+function updateStreakUI(){
+  const s=gameState.streak;for(let i=0;i<5;i++){const dot=document.getElementById('sd-'+i);if(dot)dot.className='streak-dot'+(i<s?' lit':'');}
+  const badge=document.getElementById('combo-badge');if(s>=3){badge.style.display='block';badge.textContent=`🔥 x${s} Kombo!`;}else badge.style.display='none';
+}
+
+// ═══════════════════════════════════════
+// VISUAALSED EFEKTID
+// ═══════════════════════════════════════
+function showDmgNum(val,isHero){
+  const arena=document.getElementById('arena');const target=document.getElementById(isHero?'hero-fighter-emoji':'monster-emoji');
+  const tr=target.getBoundingClientRect();const ar=arena.getBoundingClientRect();
+  const el=document.createElement('div');el.className='dmg-num';el.style.left=(tr.left-ar.left+tr.width/2-16)+'px';el.style.top=(tr.top-ar.top)+'px';el.textContent='-'+val;
+  arena.appendChild(el);setTimeout(()=>el.remove(),800);
+}
+function showFloat(txt,color,anchorId){
+  const anchor=document.getElementById(anchorId);if(!anchor)return;
+  const el=document.createElement('div');el.className='float-txt';el.style.color=color;el.style.left='50%';el.style.top='0';el.style.transform='translateX(-50%)';el.textContent=txt;
+  anchor.style.position='relative';anchor.appendChild(el);setTimeout(()=>el.remove(),1000);
+}
+function showLevelUpFX(){
+  const gi=document.querySelector('.game-inner');
+  const flash=document.createElement('div');flash.className='levelup-flash';gi.appendChild(flash);
+  const txt=document.createElement('div');txt.className='levelup-txt';txt.textContent=`⬆️ ${gameState.level}. tase!`;gi.appendChild(txt);
+  setTimeout(()=>{flash.remove();txt.remove();},1400);
+}
+
+// ═══════════════════════════════════════
+// PUUTEEKRAANI KAITSE
+// ═══════════════════════════════════════
+let lastTouch=0;
+document.addEventListener('touchend',function(e){const now=Date.now();if(now-lastTouch<=300)e.preventDefault();lastTouch=now;},{passive:false});
+document.addEventListener('touchstart',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
+
+init();
+</script>
+</body>
+</html>
